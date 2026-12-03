@@ -66,6 +66,36 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 .chat{grid-column:span 12;order:2}.clones{grid-column:span 6;order:3}.memory{grid-column:span 6;order:4}.heart{grid-column:span 6;order:5}.assistant{grid-column:span 6;order:6}.analysis{grid-column:span 12;order:7}.archive{grid-column:span 6;order:8}.settings{grid-column:span 6;order:9}
 .chatmessages{height:170px}.bubble{font-size:11px}.rowlink{font-size:9px;padding:10px}.orb{width:78px;height:78px;font-size:31px}.stat b{font-size:16px}
 }
+
+/* REFERENCE-LED COMPANION LAYOUT */
+.hero{min-height:250px;background:
+radial-gradient(ellipse at 18% 55%,#087bb8aa,transparent 34%),
+radial-gradient(ellipse at 82% 45%,#8d28b7aa,transparent 35%),
+linear-gradient(100deg,#020817,#080b22 48%,#10051d);border:1px solid #367cc4}
+.hero-center .infinity{font-size:clamp(82px,10vw,130px);line-height:.75;filter:drop-shadow(0 0 12px #00dfff) drop-shadow(0 0 32px #9b42ff)}
+.hero h1{letter-spacing:.28em;text-shadow:0 0 18px #8d9dff}
+.person .portrait{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#7dbbdf 0 8%,#244d83 26%,#101b38 62%,#050a19 100%);border:2px solid #36d9ff}
+.person .portrait:after{content:"";position:absolute;inset:5px;border-radius:50%;border:1px solid #b5f6ff66;box-shadow:inset 0 0 16px #36d9ff55}
+.person.right .portrait{background:radial-gradient(ellipse at 50% 30%,#e6a3ff 0 8%,#82449b 27%,#30153f 62%,#10091c 100%);border-color:#e66aff}
+.dashboard .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{min-height:105px;background:linear-gradient(145deg,#0c2850,#07152d 58%,#160d32);border:1px solid #316bb0;border-radius:15px;box-shadow:inset 0 1px #bdefff22,0 8px 26px #0008}
+.tile .glyph{font-size:27px;color:#8cecff;text-shadow:0 0 10px #24dfff,0 0 22px #795cff}
+.panel{border-color:#2b568b;background:linear-gradient(145deg,#081a34f5,#080d20f7 65%,#140d2d)}
+.panel h2{font-size:15px}
+.chat .bubble{background:linear-gradient(125deg,#39216e,#172c59);border-color:#5364b0}
+.chat .bubble.mine{background:linear-gradient(125deg,#123f70,#125c88);border-color:#37b5e9}
+.clonecard{background:linear-gradient(145deg,#0b2b50,#10112e);border-color:#376fae}
+.clonecard.partner{background:linear-gradient(145deg,#281343,#14112e);border-color:#8a4cba}
+.memory .brain{font-size:78px;color:#64dfff;text-shadow:0 0 18px #00bfff,0 0 38px #934dff}
+.heart .hearttop b{font-size:16px;text-shadow:0 0 12px #e04cff}
+.assistant .orb{border:2px solid #597eff;background:radial-gradient(circle,#213f8c,#101638 60%,#170b31);box-shadow:0 0 18px #00cfff,0 0 48px #873eff,inset 0 0 28px #d04fff77}
+.analysis .bars i{background:linear-gradient(0deg,#04cfff,#367dff 55%,#e04dff);box-shadow:0 0 13px #299eff88}
+.footer{background:linear-gradient(100deg,#04172d,#100a2a);border-color:#315f9d}
+@media(max-width:640px){
+.hero{min-height:215px}
+.dashboard .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile{min-height:90px}
+}
 </style></head>
 <body><main class="app">
 <header class="top"><div class="brand"><div class="mark">∞</div><div class="brandname">GENESIS OS<small>COMPANION · ETAPA 4.0</small></div></div><div class="topright"><span class="status">PRIVATE FIRST · BETA</span><button class="iconbtn" aria-label="Oznámení" onclick="toast('Zatím žádná nová oznámení')">♧</button></div></header>
