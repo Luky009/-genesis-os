@@ -14,7 +14,7 @@ import { GenesisProvider } from '@/components/genesis/provider';
 import { Toaster } from '@/components/ui/sonner';
 import { Button } from '@/components/ui/button';
 import appCss from "../styles.css?url";
-import { reportClientError } from "../lib/error-reporting";
+import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
   return (
@@ -42,7 +42,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
-    reportClientError(error, { boundary: "tanstack_root_error_component" });
+    reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
   return (
@@ -96,7 +96,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" },
       {
         rel: "stylesheet",
         href: appCss,
