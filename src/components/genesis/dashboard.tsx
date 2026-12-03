@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Activity, Archive, ArrowRight, BookHeart, Brain, Check, ChevronRight, Cloud, Frown, Heart, Infinity as InfinityIcon, LockKeyhole, Meh, MessageCircle, Scale, Settings2, ShieldCheck, Smile, Sun, UserRound, Mic, Sparkles } from 'lucide-react';
+import { Activity, Archive, ArrowRight, BookHeart, Brain, Check, ChevronRight, Cloud, Frown, Heart, Infinity as InfinityIcon, LockKeyhole, Meh, MessageCircle, Settings2, ShieldCheck, Smile, Sun, UserRound, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useGenesis } from './provider';
 import { Shell, Loading } from './shell';
