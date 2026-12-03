@@ -1,0 +1,20 @@
+{
+  "name": "Genesis OS — Companion",
+  "short_name": "Genesis OS",
+  "description": "Soukromý prostor pro reflexi, emoce a vztahy.",
+  "lang": "cs",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070b19",
+  "theme_color": "#070b19",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
