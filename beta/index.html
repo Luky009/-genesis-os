@@ -162,4 +162,5 @@ function escapeText(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','
 $$('[data-open]').forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.open)));$$('[data-home]').forEach(b=>b.addEventListener('click',home));$$('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{openPage('chat');setTimeout(()=>{$('#fullInput').value=b.dataset.prompt;$('#fullInput').focus()},0)}));$('#send').onclick=()=>addMessage($('#chatInput'),$('#messages'));$('#chatInput').onkeydown=e=>{if(e.key==='Enter')$('#send').click()};
 let h=JSON.parse(localStorage.getItem('genesis-heart')||'[false,false,false,false,false,false,false]');$$('#quickChecks input').forEach((x,i)=>{x.checked=!!h[i];x.onchange=()=>{h[i]=x.checked;localStorage.setItem('genesis-heart',JSON.stringify(h));$('#hwCount').textContent=h.filter(Boolean).length+' / 7 dní';$('#hwBar').style.width=(h.filter(Boolean).length/7*100)+'%'}});$('#hwCount').textContent=h.filter(Boolean).length+' / 7 dní';$('#hwBar').style.width=(h.filter(Boolean).length/7*100)+'%';$('#memcount').textContent=JSON.parse(localStorage.getItem('genesis-notes')||'[]').length;
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script></body></html>
+</script><!-- Genesis BluePurple beta deployment refresh: 2026-12-03 -->
+</body></html>
