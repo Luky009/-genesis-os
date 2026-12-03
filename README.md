@@ -1,29 +1,63 @@
-# Welcome to your Lovable project
+# Genesis OS
 
-This project was built with [Lovable](https://lovable.dev).
+Private source snapshot of the Genesis OS project, exported from Lovable project `449fc021-2653-4015-8171-b6a0dbfc3acd` at source commit `39abc43374bec752cd9ebac2064715f61a698dc4`.
 
-## Build with Lovable
+## Current status
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+This is a source-code export, **not yet a verified standalone deployment**. The application still contains Lovable-specific integrations, including its authentication package, AI gateway, and Vite/TanStack configuration. Do not assume it can run independently of Lovable yet.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+## Stack
 
-## Development
+- React 19, TypeScript, TanStack Start/Router
+- Supabase client and PostgreSQL/Drizzle schema
+- Vercel AI SDK with Lovable AI Gateway
+- Vitest, Testing Library, ESLint, Prettier
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Local development
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+Requires a compatible Node.js runtime and package manager. The repository includes `bun.lock` and `package.json`.
+
+```bash
+bun install
+cp .env.example .env
+bun run dev
 ```
 
-## Built with
+The current app expects Supabase configuration and Lovable-specific services. A working local environment cannot be assumed until the provider integrations are migrated and environment variables are configured.
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+## Environment variables
+
+See `.env.example` for variable names only. Put real credentials in your local `.env` or deployment secret store. Never commit `.env`, service-role keys, AI keys, or other credentials.
+
+## Tests
+
+```bash
+bun run test
+bun run lint
+bun run build
+```
+
+These commands are provided for future verification. They have **not** been run against this GitHub export in this environment.
+
+## Database migrations
+
+- `drizzle/migrations/` contains the committed migration history through 0008.
+- `drizzle/pending/` contains migrations 0009–0012. They are intentionally kept separate and **must not be applied to a live database** until reviewed and integration-tested.
+
+## Security notes
+
+The last reviewed source snapshot had unresolved security findings in shared-report text validation. Treat the application as non-production until those findings are fixed and PostgreSQL integration tests pass.
+
+## Export notes
+
+- Source ref: `39abc43374bec752cd9ebac2064715f61a698dc4`
+- The source `.env` file was intentionally excluded.
+- Binary files `public/favicon.ico`, `public/genesis-192.png`, and `public/genesis-512.png` were not exported by the available source-reading interface. The SVG icon and text assets were exported.
+- No database contents, user archives, credentials, deployments, or live migrations were copied or changed.
+
+## Next steps
+
+1. Verify the exported file inventory and restore the three missing binary assets through a safe binary-capable export.
+2. Replace Lovable authentication, AI gateway, and build configuration with provider-neutral integrations.
+3. Fix the known security findings and run PostgreSQL integration tests.
+4. Configure independent hosting, database, auth, and AI providers.
