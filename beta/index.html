@@ -90,6 +90,58 @@ body{background:radial-gradient(ellipse at 12% 2%,rgba(0,157,255,.2),transparent
 }
 @media(max-width:390px){.featureGrid{grid-template-columns:1fr}.hero{height:245px}.face{width:46px;height:46px}.portrait b{font-size:8px}.featureItems{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* Corrective pass: make the reference's dashboard hierarchy visible and intentional on mobile */
+.hero{min-height:260px}
+.heroCenter .infinity{filter:drop-shadow(0 0 16px #00dfff) drop-shadow(0 0 34px #a04fff)}
+.portrait{gap:10px}
+.face{display:grid;place-items:center;border-radius:22px 22px 18px 18px;background:linear-gradient(145deg,#0b3157,#07142b 62%,#211044);border:1px solid #55dfff;box-shadow:inset 0 0 18px #25cfff33,0 0 22px #00bfff66}
+.face:before{content:"LM";position:absolute;inset:0;display:grid;place-items:center;clip-path:none;width:auto;height:auto;left:0;top:0;border-radius:inherit;background:linear-gradient(145deg,#b7f4ff,#55a8ff 48%,#8d5cff);color:#07162e;font:700 21px Orbitron;filter:none}
+.face:after{content:none}
+.face.woman{background:linear-gradient(145deg,#4c1c6a,#1b1237);border-color:#ed8cff;box-shadow:inset 0 0 18px #ee5cff33,0 0 22px #e04cff66}
+.face.woman:before{content:"B";background:linear-gradient(145deg,#ffe1fa,#ed8cff 48%,#9654ff);color:#271033}
+.miniFace{display:grid;place-items:center;background:linear-gradient(145deg,#0b3157,#07142b 62%,#211044);border:1px solid #55dfff;box-shadow:inset 0 0 18px #25cfff33}
+.miniFace:after{content:"LM";position:static;display:grid;place-items:center;width:44px;height:44px;border-radius:15px;clip-path:none;background:linear-gradient(145deg,#b7f4ff,#55a8ff 48%,#8d5cff);color:#07162e;font:700 17px Orbitron}
+.clone.partner .miniFace{background:linear-gradient(145deg,#4c1c6a,#1b1237);border-color:#ed8cff}
+.clone.partner .miniFace:after{content:"B";background:linear-gradient(145deg,#ffe1fa,#ed8cff 48%,#9654ff);color:#271033}
+.section{background:linear-gradient(145deg,rgba(8,28,55,.98),rgba(4,12,29,.99) 64%,rgba(24,12,48,.98));border-color:rgba(70,151,240,.55)}
+.module{background:linear-gradient(145deg,#10375f 0%,#091a36 55%,#211044 100%);border-color:rgba(76,166,244,.58)}
+.module:nth-child(even){border-color:rgba(180,103,255,.62)}
+.module .ico{font-size:34px;text-shadow:0 0 12px #0bdfff,0 0 26px #8a58ff}
+.card{background:linear-gradient(145deg,rgba(12,33,63,.98),rgba(5,14,32,.98) 70%,rgba(26,13,51,.98));border-color:rgba(67,139,220,.48);box-shadow:inset 0 1px rgba(220,244,255,.08),0 12px 28px rgba(0,0,0,.25)}
+.card h3{font-family:Orbitron,Inter,sans-serif;letter-spacing:.025em}
+.card .list button{min-height:44px}
+.screenPanel{background:linear-gradient(145deg,#0b1d3b,#060e22 72%,#160d31)}
+@media(max-width:700px){
+ .hero{height:250px;min-height:250px;padding:12px 8px;grid-template-columns:.75fr 1.55fr .75fr}
+ .face{width:50px;height:62px;border-radius:17px}
+ .face:before{font-size:17px}
+ .portrait{gap:7px}
+ .portrait b{font-size:9px}
+ .portrait small{font-size:7px}
+ .heroCenter .infinity{font-size:68px}
+ .heroCenter h2{font-size:16px;letter-spacing:.12em}
+ .heroCenter p{font-size:8px}
+ .topics{font-size:7px;line-height:1.7}
+ .section{padding:14px;margin-top:12px}
+ .modules{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .module{min-height:116px;border-radius:17px}
+ .featureGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+ .card{display:block;min-width:0;padding:12px;border-radius:16px}
+ .card h3{font-size:11px}
+ .sub{font-size:9px;line-height:1.45}
+ .messages{height:150px}
+ .miniFace{height:70px}
+ .clone{padding:8px}
+ .stats{gap:4px}
+ .stat{padding:7px 2px}
+ .stat b{font-size:12px}
+ .bottomFeatures{display:block!important}
+ .featureItems{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+ .nav{background:rgba(4,11,27,.96);border-top:1px solid rgba(64,151,235,.6);box-shadow:0 -8px 28px rgba(0,0,0,.28)}
+}
+@media(max-width:390px){.featureGrid{grid-template-columns:1fr}.hero{height:238px;min-height:238px}}
+
 </style></head>
 <body><main class="shell">
 <header class="top"><div class="brand"><div class="logo">∞</div><div><h1>GENESIS OS</h1><small>ETAPA 4.0 · GENESIS COMPANION 1.0</small></div></div><div class="topright"><span class="status">PRIVATE FIRST · BETA</span><button class="round" onclick="notify('Oznámení zatím nejsou aktivní')">♧</button></div></header>
