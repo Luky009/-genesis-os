@@ -1,0 +1,5 @@
+CREATE UNIQUE INDEX heart_reward_active_unique ON public.heart_rewards(owner_id,kind,tier) WHERE active;
+CREATE UNIQUE INDEX heart_redemption_once ON public.heart_redemptions(reward_id);
+CREATE FUNCTION public.genesis_memory_file_guard() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$ BEGIN IF EXISTS(SELECT 1 FROM storage.objects WHERE bucket_id='genesis-archives' AND name LIKE OLD.owner_id::text||'/'||OLD.id::text||'/%') THEN RAISE EXCEPTION 'Nejdříve odstraňte soukromé soubory bezpečným výmazem zdroje.'; END IF; RETURN OLD; END $$;
+REVOKE ALL ON FUNCTION public.genesis_memory_file_guard() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER memory_sources_file_guard BEFORE DELETE ON public.memory_sources FOR EACH ROW EXECUTE FUNCTION public.genesis_memory_file_guard();

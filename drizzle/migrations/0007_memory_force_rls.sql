@@ -1,0 +1,3 @@
+ALTER TABLE public.memory_sources FORCE ROW LEVEL SECURITY;
+ALTER TABLE public.memory_records FORCE ROW LEVEL SECURITY;
+ALTER TABLE public.memory_corrections FORCE ROW LEVEL SECURITY;
