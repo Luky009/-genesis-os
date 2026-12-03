@@ -616,50 +616,189 @@ small {font-size:12px;}
 .auth-page input {border-radius:12px;}
 .auth-page button[type=submit] {border-radius:999px;background:linear-gradient(135deg,var(--violet),var(--primary));color:var(--foreground);box-shadow:var(--neon-violet-shadow);}
 .auth-page .border-input,.auth-page [class*=outline] {border-radius:999px;}
-/* GENESIS OS — BluePurple Companion visual system */
-:root,.dark{
-  --genesis-blue:#20cfff;--genesis-violet:#9b6bff;--genesis-pink:#df58ff;
-  --genesis-ink:#050a18;--genesis-panel:#0b1530;--genesis-line:rgba(78,151,255,.32);
-  --genesis-glow:0 0 24px rgba(31,157,255,.16),0 0 54px rgba(143,76,255,.10);
+/*
+ * Genesis OS — BluePurple mockup theme (visual layer only).
+ * Loaded last, so it overrides the earlier "reference" passes in styles.css.
+ * Palette from the design system panel: #00D4FF, #3B82FF, lavender, #D946EF, #0B1026.
+ */
+
+:root, .dark {
+  /* base */
+  --background: oklch(0.1821 0.0456 271.6);            /* #0B1026 */
+  --secondary: oklch(0.2104 0.0542 270.3);
+  --card: oklch(0.2328 0.0677 270.6);
+  --border: oklch(0.34 0.09 275);
+  --foreground: oklch(0.975 0.012 271);
+  --muted-foreground: oklch(0.76 0.045 265);
+
+  /* accents */
+  --cyan: oklch(0.8043 0.1459 219.5);                  /* #00D4FF */
+  --primary: oklch(0.6293 0.1996 260.8);               /* #3B82FF */
+  --lavender: oklch(0.7211 0.1542 300.4);
+  --violet: oklch(0.6668 0.2591 322.1);                /* #D946EF */
+  --ring: var(--cyan);
+  --primary-foreground: oklch(0.985 0.01 270);
+  --chart-1: var(--cyan);
+  --chart-2: var(--violet);
+  --chart-3: var(--primary);
+  --chart-4: var(--lavender);
+
+  /* glow + edges */
+  --neon-blue-shadow: 0 0 6px color-mix(in oklch, var(--cyan) 70%, transparent), 0 0 22px color-mix(in oklch, var(--primary) 32%, transparent);
+  --neon-violet-shadow: 0 0 6px color-mix(in oklch, var(--violet) 65%, transparent), 0 0 22px color-mix(in oklch, var(--violet) 28%, transparent);
+  --neon-edge: linear-gradient(135deg, var(--cyan), var(--primary) 38%, var(--lavender) 68%, var(--violet));
+  --neon-edge-violet: linear-gradient(135deg, var(--violet), var(--lavender) 45%, var(--primary) 80%, var(--cyan));
+  --neon-card: linear-gradient(145deg, color-mix(in oklch, var(--primary) 14%, var(--background)), color-mix(in oklch, var(--card) 88%, var(--background)) 55%, color-mix(in oklch, var(--violet) 10%, var(--background)));
+  --neon-card-violet: linear-gradient(145deg, color-mix(in oklch, var(--violet) 18%, var(--background)), color-mix(in oklch, var(--card) 88%, var(--background)) 65%, color-mix(in oklch, var(--primary) 8%, var(--background)));
+  --brand-gradient: linear-gradient(110deg, var(--cyan), var(--primary) 45%, var(--violet));
+  --action-gradient: linear-gradient(100deg, var(--lavender), var(--primary));
+  --veil: color-mix(in oklch, var(--background) 82%, transparent);
 }
-html,body{background:#050916!important}
-body{background-image:radial-gradient(ellipse at 12% 0%,rgba(0,125,255,.13),transparent 34%),radial-gradient(ellipse at 88% 8%,rgba(160,63,255,.13),transparent 32%),linear-gradient(180deg,#050916,#070d1d 60%,#050916)!important}
-.app-layout{background:transparent}
-.topbar{max-width:1280px!important;border-bottom:1px solid rgba(67,125,210,.16)!important;background:rgba(5,10,24,.76)!important;box-shadow:0 8px 36px rgba(0,0,0,.18)}
-.topbar .brand-name{letter-spacing:.13em;background:linear-gradient(90deg,#f5fbff,#73dfff 48%,#c18aff);background-clip:text;-webkit-background-clip:text;color:transparent}
-.topbar .brand-mark,.brand-mark{filter:drop-shadow(0 0 8px rgba(35,191,255,.75)) drop-shadow(0 0 15px rgba(162,91,255,.48))}
-.privacy-state{padding:8px 12px;border:1px solid rgba(55,157,255,.28);border-radius:999px;background:rgba(12,30,58,.68);color:#b6d6ff}
-.page-content{max-width:1280px!important}
-.page-heading{border-bottom:1px solid rgba(75,135,220,.2);background:linear-gradient(110deg,rgba(13,28,58,.62),rgba(17,15,49,.35));border:1px solid rgba(69,130,220,.23);border-radius:22px;padding:22px 24px!important;box-shadow:var(--genesis-glow)}
-.page-heading h1{color:#f3f7ff;text-shadow:0 0 20px rgba(58,159,255,.16)}
-.page-heading p,.eyebrow{color:#9bbce7}
-.page-orb{filter:drop-shadow(0 0 12px rgba(36,190,255,.65)) drop-shadow(0 0 25px rgba(161,86,255,.42))}
-.content-section,.daily-card,.reflection-card,.entry-card,.profile-card,.chat-window,.notice,.empty-state,.setting-row,.memory-preview,.import-item,.questionnaire-layout>*,.explanation,.duel-preview{
-  border-color:rgba(67,137,226,.27)!important;
-  background:linear-gradient(145deg,rgba(15,29,59,.94),rgba(7,15,32,.96))!important;
-  border-radius:17px!important;box-shadow:inset 0 1px 0 rgba(181,220,255,.06),0 12px 32px rgba(0,0,0,.2),0 0 22px rgba(31,127,255,.07)
+
+/* Deep-space backdrop with soft blue (top-left) and violet (top-right) glow. */
+body {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(60% 40% at 8% -4%, color-mix(in oklch, var(--primary) 26%, transparent), transparent 70%),
+    radial-gradient(55% 38% at 96% 2%, color-mix(in oklch, var(--violet) 22%, transparent), transparent 70%),
+    radial-gradient(80% 50% at 50% 112%, color-mix(in oklch, var(--lavender) 14%, transparent), transparent 70%);
+  background-attachment: fixed;
+  font-family: 'Inter', 'Manrope', 'Segoe UI', sans-serif;
 }
-.content-section{padding:22px!important}
-.content-section h2,.entry-card h2,.entry-card h3,.profile-card h2,.daily-card h2{color:#eff6ff}
-.content-section p,.entry-card p,.profile-card p,.daily-card>p{color:#a1b9dd}
-input,textarea,select,[role=tab],.chat-composer textarea{border-color:rgba(78,148,235,.35)!important;background:rgba(4,12,29,.82)!important;color:#edf5ff!important;border-radius:12px!important}
-input:focus,textarea:focus,select:focus{outline:2px solid rgba(37,194,255,.65)!important;outline-offset:2px;box-shadow:0 0 18px rgba(32,166,255,.16)}
-button,[role=button]{transition:box-shadow .2s ease,border-color .2s ease,transform .2s ease}
-button:not(:disabled):hover,[role=button]:hover{border-color:rgba(90,179,255,.55)}
-.chat-window{overflow:hidden}
-.chat-messages{background:radial-gradient(ellipse at 50% 0%,rgba(24,92,177,.13),transparent 65%)}
-.chat-bubble{border-radius:17px!important;border-color:rgba(74,146,231,.32)!important;background:linear-gradient(135deg,rgba(17,47,83,.95),rgba(10,22,47,.98))!important;color:#edf6ff;box-shadow:0 8px 22px rgba(0,0,0,.18)}
-.chat-bubble.own-message,.own-message{background:linear-gradient(135deg,rgba(75,42,131,.92),rgba(30,29,78,.98))!important;border-color:rgba(172,105,255,.45)!important}
-.bottom-nav{background:rgba(5,12,29,.88)!important;border:1px solid rgba(69,143,239,.36)!important;box-shadow:0 0 28px rgba(0,128,255,.15),0 14px 40px rgba(0,0,0,.4)!important;backdrop-filter:blur(26px) saturate(150%)!important}
-.bottom-nav [aria-current=page]{color:#8ceaff!important;background:linear-gradient(135deg,rgba(0,177,255,.17),rgba(146,75,255,.17))!important;box-shadow:inset 0 0 16px rgba(33,169,255,.13),0 0 18px rgba(33,169,255,.12)}
-.infinity-sheet{background:linear-gradient(160deg,#0d1b39,#070d1d)!important;border-right:1px solid rgba(67,145,240,.3)!important}
-.infinity-sheet .nav-item{border-radius:12px!important}
-.infinity-sheet .nav-item.active{background:linear-gradient(100deg,rgba(17,155,255,.19),rgba(149,79,255,.16))!important;box-shadow:inset 0 0 0 1px rgba(79,170,255,.28),0 0 18px rgba(26,144,255,.1)}
-.app-footer{color:#829fc8!important;border-color:rgba(72,133,218,.2)!important}
-@media(max-width:767px){
- .topbar{background:rgba(5,10,24,.84)!important}
- .page-content{padding-top:18px!important}
- .page-heading{padding:18px!important;border-radius:18px!important}
- .bottom-nav{inset:auto 10px calc(10px + env(safe-area-inset-bottom))!important;width:auto!important;max-width:none!important;transform:none!important;border-radius:20px!important}
- .app-footer{padding-bottom:112px!important}
+
+/* Typography: Sora for headings and wordmark, Inter for body. */
+@theme inline {
+  --font-sans: 'Inter', 'Manrope', 'Segoe UI', sans-serif;
+  --font-display: 'Sora', 'Inter', sans-serif;
 }
+.cc-wordmark, .brand-name {
+  letter-spacing: 0.22em;
+  background: linear-gradient(180deg, var(--foreground), color-mix(in oklch, var(--lavender) 55%, var(--foreground)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.cc-wordmark em, .brand-name em {
+  color: transparent;
+  background: var(--brand-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  text-shadow: none;
+  filter: drop-shadow(0 0 8px color-mix(in oklch, var(--cyan) 55%, transparent));
+}
+.cc-sub { color: var(--muted-foreground); letter-spacing: 0.06em; }
+
+/* Glass cards with a gradient neon edge. */
+.cc-tile, .cc-checkin, .cc-pair, .daily-card, .reflection-card, .entry-card,
+.profile-card, .chat-window, .empty-state, .page-content .rounded-lg.border {
+  border-radius: 18px;
+  background: var(--neon-card) padding-box, var(--neon-edge) border-box;
+  border: 1px solid transparent;
+  box-shadow: inset 0 1px 0 color-mix(in oklch, var(--foreground) 7%, transparent),
+              0 0 16px color-mix(in oklch, var(--primary) 14%, transparent);
+  backdrop-filter: blur(14px);
+}
+.cc-tile.tone-violet {
+  background: var(--neon-card-violet) padding-box, var(--neon-edge-violet) border-box;
+  box-shadow: inset 0 1px 0 color-mix(in oklch, var(--foreground) 7%, transparent),
+              0 0 16px color-mix(in oklch, var(--violet) 16%, transparent);
+}
+.cc-tile svg { color: var(--cyan); filter: drop-shadow(0 0 7px color-mix(in oklch, var(--cyan) 80%, transparent)); }
+.cc-tile.tone-violet svg { color: var(--violet); filter: drop-shadow(0 0 7px color-mix(in oklch, var(--violet) 80%, transparent)); }
+@media (hover: hover) {
+  .cc-tile:hover { box-shadow: var(--neon-blue-shadow); }
+  .cc-tile.tone-violet:hover { box-shadow: var(--neon-violet-shadow); }
+}
+
+/* Orb behind the infinity logo: cyan→violet ring, soft halo. */
+.cc-orb, .page-orb {
+  background: radial-gradient(circle, color-mix(in oklch, var(--primary) 24%, transparent), color-mix(in oklch, var(--violet) 12%, transparent) 48%, transparent 68%);
+}
+.cc-orb::before, .page-orb::before {
+  background: linear-gradient(135deg, var(--cyan), var(--primary) 40%, var(--violet)) border-box;
+  box-shadow: 0 0 26px color-mix(in oklch, var(--primary) 45%, transparent), inset 0 0 18px color-mix(in oklch, var(--violet) 25%, transparent);
+}
+.cc-orb::after, .page-orb::after { border-color: color-mix(in oklch, var(--cyan) 38%, transparent); }
+
+/* Primary action: blue→lavender pill. Secondary: outlined pill. */
+.cc-primary, .auth-page button[type=submit] {
+  background: var(--action-gradient);
+  color: var(--foreground);
+  border: 0;
+  border-radius: 999px;
+  font-weight: 600;
+  box-shadow: 0 0 18px color-mix(in oklch, var(--primary) 45%, transparent);
+}
+.page-content button[class*="bg-primary"], .page-content a[class*="bg-primary"] {
+  background: var(--action-gradient);
+  border-radius: 999px;
+  box-shadow: 0 0 16px color-mix(in oklch, var(--primary) 40%, transparent);
+}
+.page-content button[class*="border-input"], .page-content a[class*="border-input"] {
+  border-radius: 999px;
+  border-color: color-mix(in oklch, var(--cyan) 45%, var(--border));
+  background: color-mix(in oklch, var(--background) 55%, transparent);
+}
+
+/* Tabs: pill track, filled violet→blue active tab. */
+.page-content [role=tablist] {
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklch, var(--primary) 40%, var(--border));
+  background: color-mix(in oklch, var(--background) 70%, transparent);
+}
+.page-content [role=tab][data-state=active] {
+  background: linear-gradient(135deg, var(--violet), var(--primary));
+  box-shadow: var(--neon-violet-shadow);
+}
+
+/* Progress bars: cyan→violet fill. */
+[role=progressbar] > div, [role=progressbar] [data-state] {
+  background: linear-gradient(90deg, var(--cyan), var(--primary), var(--violet));
+}
+
+/* Moods */
+.cc-mood.is-selected {
+  border-color: var(--cyan);
+  background: color-mix(in oklch, var(--primary) 20%, var(--secondary));
+  box-shadow: var(--neon-blue-shadow);
+}
+
+/* Bottom dock: floating glass bar, cyan active state, glowing centre orb. */
+.bottom-nav {
+  background: var(--veil);
+  border: 1px solid transparent;
+  background-image: linear-gradient(var(--veil), var(--veil)), var(--neon-edge);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  backdrop-filter: blur(22px) saturate(140%);
+  box-shadow: 0 -4px 30px color-mix(in oklch, var(--primary) 18%, transparent), var(--depth);
+}
+.bottom-nav a, .bottom-nav button { color: var(--muted-foreground); }
+.bottom-nav a[aria-current=page] { color: var(--cyan); }
+.bottom-nav a[aria-current=page] svg { filter: drop-shadow(0 0 7px var(--cyan)); }
+.dock-orb {
+  background: radial-gradient(circle at 35% 28%, color-mix(in oklch, var(--cyan) 70%, var(--primary)), var(--primary) 55%, color-mix(in oklch, var(--violet) 70%, var(--primary)));
+  border: 1px solid color-mix(in oklch, var(--cyan) 80%, white);
+  box-shadow: 0 0 22px color-mix(in oklch, var(--cyan) 60%, transparent), 0 0 0 5px var(--background);
+}
+.bottom-nav .dock-core[aria-current=page] .dock-orb {
+  border-color: var(--violet);
+  box-shadow: var(--neon-violet-shadow), 0 0 0 5px var(--background);
+}
+
+/* Side navigation items */
+.nav-item { border-color: color-mix(in oklch, var(--primary) 28%, transparent); }
+.nav-item.active {
+  background: linear-gradient(100deg, color-mix(in oklch, var(--violet) 22%, var(--secondary)), color-mix(in oklch, var(--primary) 18%, var(--secondary)));
+  color: var(--foreground);
+  box-shadow: var(--neon-blue-shadow);
+}
+.nav-icon svg { color: var(--cyan); filter: drop-shadow(0 0 5px var(--cyan)); }
+
+/* Header divider under page titles */
+.page-heading::after, .page-hero::after {
+  background: linear-gradient(90deg, transparent, var(--cyan), var(--violet), transparent);
+}
+
+/* Focus stays visible, motion stays optional. */
+:focus-visible { outline-color: var(--cyan); }
