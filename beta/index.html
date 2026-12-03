@@ -11,6 +11,85 @@
 .screen{display:none}.screen.active{display:block}.screenTop{display:flex;align-items:center;gap:12px;margin:12px 0}.back{width:38px;height:38px;border-radius:50%;border:1px solid #3c6698;background:#0a1932;font-size:22px}.screenTop h2{font:600 20px Orbitron;margin:0}.screenTop small{display:block;color:#9eb4d8;font-size:10px;margin-top:5px}.screenPanel{border:1px solid #2e5c8e;border-radius:16px;background:linear-gradient(145deg,#0a1c37,#080e20);padding:15px}.list{display:grid;gap:8px}.list button{border:1px solid #2a4d7b;background:#0b1932;border-radius:10px;padding:12px;text-align:left;color:#e3edff;font-size:11px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.tabs button{border:1px solid #526aa1;border-radius:20px;background:#101b39;padding:7px 12px;font-size:9px}.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#10254a;border:1px solid #4c79b6;border-radius:25px;padding:10px 15px;font-size:10px;display:none;z-index:30}
 .nav{display:none}
 @media(max-width:700px){.shell{padding:12px 12px 92px}.logo{font-size:58px}.brand h1{font-size:15px;letter-spacing:.2em}.brand small{font-size:8px}.status{font-size:8px;padding:8px 11px}.round{width:36px;height:36px}.hero{height:285px;padding:18px 10px;grid-template-columns:.72fr 1.6fr .72fr;border-radius:19px;background:radial-gradient(ellipse at 50% 45%,#102b66 0%,#09142f 43%,#060b1d 75%);box-shadow:0 0 32px #197bff33,inset 0 0 45px #a04fff22}.hero:before{width:210px;height:210px;left:-80px;top:15px;filter:blur(70px);opacity:.42}.hero:after{width:220px;height:220px;right:-75px;bottom:-50px;filter:blur(70px);opacity:.45}.face{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7ceaff,#174b85 48%,#07142c 78%);box-shadow:0 0 0 3px #30dfff55,0 0 22px #00cfff;border:1px solid #73eaff}.face:before{content:none}.face:after{content:none}.face.woman{background:radial-gradient(circle at 35% 30%,#ffd1fa,#963cc4 48%,#1b103a 78%);box-shadow:0 0 0 3px #e75bff55,0 0 22px #e04cff;border-color:#f1a0ff}.portrait{flex-direction:column;gap:8px;text-align:center}.portrait.right{flex-direction:column-reverse;gap:8px;text-align:center}.portrait b{font-size:9px}.portrait small{font-size:7px;line-height:1.35}.heroCenter .infinity{font-size:78px}.heroCenter h2{font-size:17px;letter-spacing:.15em}.heroCenter p{font-size:9px;line-height:1.5}.topics{font-size:8px;margin-top:10px;line-height:1.8}.checklist{display:none}.section{padding:14px;margin-top:12px;border-radius:18px}.sectionHead h3{font-size:14px}.modules{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.module{min-height:112px;border-radius:17px;background:linear-gradient(145deg,#102d53 0%,#0a1834 55%,#1b1040 100%);box-shadow:inset 0 1px #bdefff22,0 8px 22px #0008}.module .ico{font-size:30px}.module b{font-size:12px}.module small{font-size:9px}.featureGrid,.bottomFeatures{display:none}.nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:20;justify-content:space-around;padding:10px 3px calc(10px + env(safe-area-inset-bottom));background:#050c1df2;border-top:1px solid #315486;backdrop-filter:blur(18px)}.nav button{background:none;border:0;color:#a9bee4;font-size:9px;min-width:50px}.nav b{display:block;color:#c19aff;font-size:21px;margin-bottom:3px}.screenTop h2{font-size:16px}.screenPanel{border-radius:18px;padding:16px}.list button{padding:14px;font-size:12px}}
+
+/* Genesis OS reference-matched UI — production beta presentation layer */
+:root{--bg:#030817;--panel:#07152b;--panel2:#0b1c38;--line:#24558b;--cyan:#16dfff;--blue:#398bff;--violet:#8e50ff;--pink:#e24dff;--text:#f4f7ff;--muted:#9bb2d5}
+body{background:radial-gradient(ellipse at 12% 2%,rgba(0,157,255,.2),transparent 30%),radial-gradient(ellipse at 88% 4%,rgba(171,68,255,.18),transparent 31%),radial-gradient(ellipse at 50% 70%,rgba(20,66,142,.12),transparent 50%),#030817}
+.shell{max-width:1320px;padding:22px 24px 112px}
+.top{margin-bottom:18px;padding:4px 4px 15px;border-bottom:1px solid rgba(67,137,224,.22)}
+.brand h1{font-size:24px;letter-spacing:.24em;text-shadow:0 0 20px rgba(100,179,255,.22)}
+.brand small{letter-spacing:.2em;color:#9ebde7}
+.status{border-color:rgba(78,159,255,.42);background:linear-gradient(110deg,rgba(8,44,77,.9),rgba(40,17,69,.9));box-shadow:0 0 20px rgba(40,135,255,.14)}
+.hero{height:270px;border-radius:24px;border-color:rgba(73,154,255,.55);background:radial-gradient(ellipse at 20% 50%,rgba(0,164,255,.24),transparent 38%),radial-gradient(ellipse at 80% 45%,rgba(193,62,255,.2),transparent 38%),linear-gradient(110deg,#04132b,#090e27 52%,#160b2c);box-shadow:0 0 42px rgba(0,123,255,.2),inset 0 0 55px rgba(92,100,255,.13)}
+.hero:before{opacity:.42}.hero:after{opacity:.38}
+.heroCenter h2{font-size:clamp(25px,3vw,39px);letter-spacing:.2em}
+.heroCenter p{font-size:13px;color:#e7efff}
+.topics{font-size:11px;letter-spacing:.05em}
+.face{border-radius:24px 24px 20px 20px;box-shadow:0 0 18px rgba(0,191,255,.55),0 0 46px rgba(22,125,255,.32)}
+.face.woman{box-shadow:0 0 18px rgba(224,76,255,.52),0 0 46px rgba(154,54,255,.3)}
+.checklist{border-color:rgba(91,150,230,.48);background:rgba(5,15,34,.86);box-shadow:0 8px 26px rgba(0,0,0,.24);backdrop-filter:blur(16px)}
+.section{margin-top:17px;padding:18px;border-radius:20px;border-color:rgba(65,136,224,.42);background:linear-gradient(145deg,rgba(9,27,54,.96),rgba(5,12,29,.98) 66%,rgba(19,11,43,.96));box-shadow:inset 0 1px rgba(220,242,255,.08),0 16px 38px rgba(0,0,0,.3),0 0 24px rgba(28,124,255,.09)}
+.sectionHead{margin-bottom:16px}
+.sectionHead h3{font-size:15px;letter-spacing:.06em}
+.modules{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.module{min-height:130px;border-radius:17px;border-color:rgba(69,145,232,.48);background:linear-gradient(145deg,#10345c 0%,#091a36 56%,#1a1040 100%);box-shadow:inset 0 1px rgba(225,245,255,.12),0 10px 24px rgba(0,0,0,.28),0 0 16px rgba(0,157,255,.09);transition:transform .2s,border-color .2s,box-shadow .2s}
+.module:nth-child(even){border-color:rgba(152,91,226,.5)}
+.module .ico{font-size:34px;text-shadow:0 0 12px #0bdfff,0 0 26px #8a58ff}
+.module b{font-size:13px}.module small{font-size:10px}
+.module:hover{transform:translateY(-3px);border-color:#7bdcff;box-shadow:0 14px 28px rgba(0,122,255,.18),0 0 24px rgba(0,194,255,.14)}
+.featureGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-top:16px}
+.card{border-radius:18px;border-color:rgba(64,130,213,.4);padding:16px;background:linear-gradient(145deg,rgba(11,29,57,.98),rgba(5,13,31,.98) 72%,rgba(22,13,47,.96));box-shadow:inset 0 1px rgba(214,239,255,.07),0 12px 30px rgba(0,0,0,.26)}
+.card h3{font-size:13px;letter-spacing:.025em}
+.sub{font-size:10px;line-height:1.55;color:#a9bfdf}
+.messages{height:205px}
+.bubble{border-radius:15px;padding:11px 13px;font-size:11px;box-shadow:0 5px 16px rgba(0,0,0,.18)}
+.clone{border-radius:14px;padding:11px}
+.miniFace{border-radius:12px}
+.brain{font-size:64px;text-shadow:0 0 18px #00cfff,0 0 38px #9b42ff}
+.stat{border-radius:11px;background:rgba(7,22,44,.85);border-color:rgba(61,124,201,.4)}
+.stat b{font-size:15px}
+.row{font-size:10px}
+.action,.send{border-radius:12px;padding:10px 15px;background:linear-gradient(105deg,#087fdc,#6241cf);border-color:rgba(128,179,255,.72);box-shadow:0 0 18px rgba(34,141,255,.22)}
+.list{gap:9px}
+.list button{border-radius:12px;padding:13px 14px;border-color:rgba(67,130,209,.42);background:linear-gradient(110deg,rgba(13,37,69,.95),rgba(10,18,42,.96));transition:border-color .2s,transform .2s}
+.list button:hover{border-color:#63cfff;transform:translateX(2px)}
+.screenTop{margin:18px 0}
+.screenTop h2{font-size:22px;letter-spacing:.04em}
+.screenPanel{border-radius:20px;border-color:rgba(70,143,229,.48);background:linear-gradient(145deg,#0b1d3b,#060e22 72%,#160d31);box-shadow:inset 0 1px rgba(210,240,255,.08),0 14px 34px rgba(0,0,0,.28)}
+.tabs button{border-radius:999px;border-color:rgba(99,145,222,.48);background:#101b39}
+.tabs button:focus,.tabs button:hover{border-color:#63d7ff;box-shadow:0 0 16px rgba(35,169,255,.18)}
+.field,.compose input{border-radius:13px;background:#050d1e;border-color:rgba(65,134,216,.5)}
+.bottomFeatures{border-radius:18px;border-color:rgba(69,145,232,.42);background:linear-gradient(100deg,#06182f,#100d2a);box-shadow:0 0 25px rgba(35,126,255,.1)}
+.bottomFeatures h3{letter-spacing:.05em}
+.toast{border-radius:14px;background:rgba(12,31,62,.96);border-color:#4c79b6;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+.nav{background:rgba(5,12,29,.93);border-top:1px solid rgba(64,135,219,.48);backdrop-filter:blur(22px) saturate(150%);box-shadow:0 -8px 28px rgba(0,0,0,.22)}
+.nav button{min-width:58px;padding:4px 8px;border-radius:12px}
+.nav button:active,.nav button:focus{background:linear-gradient(120deg,rgba(0,173,255,.16),rgba(157,74,255,.17));color:#dff7ff}
+@media(max-width:980px){.featureGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.modules{grid-template-columns:repeat(3,minmax(0,1fr))}.checklist{display:none}}
+@media(max-width:700px){
+ .shell{padding:10px 12px 100px}
+ .top{padding:3px 1px 12px;margin-bottom:12px}
+ .hero{height:260px;grid-template-columns:.72fr 1.6fr .72fr;padding:14px 8px;border-radius:20px}
+ .heroCenter .infinity{font-size:74px}
+ .heroCenter h2{font-size:17px;letter-spacing:.12em}
+ .heroCenter p{font-size:9px}
+ .topics{font-size:8px;letter-spacing:0}
+ .modules{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .module{min-height:118px;border-radius:16px}
+ .featureGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .card{padding:12px;border-radius:16px}
+ .card h3{font-size:11px}
+ .messages{height:170px}
+ .screenPanel{padding:14px;border-radius:17px}
+ .screenTop h2{font-size:17px}
+ .bottomFeatures{display:block}
+ .featureItems{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+ .featureItems div{font-size:8px}
+ .featureItems b{font-size:20px}
+ .nav{padding:8px 3px calc(8px + env(safe-area-inset-bottom))}
+}
+@media(max-width:390px){.featureGrid{grid-template-columns:1fr}.hero{height:245px}.face{width:46px;height:46px}.portrait b{font-size:8px}.featureItems{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style></head>
 <body><main class="shell">
 <header class="top"><div class="brand"><div class="logo">∞</div><div><h1>GENESIS OS</h1><small>ETAPA 4.0 · GENESIS COMPANION 1.0</small></div></div><div class="topright"><span class="status">PRIVATE FIRST · BETA</span><button class="round" onclick="notify('Oznámení zatím nejsou aktivní')">♧</button></div></header>
