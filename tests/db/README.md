@@ -5,7 +5,7 @@
 | `schema_checks.sql` | Automated, read-only catalog checks (deletion order, no stats tables, forced RLS, function ACLs, search_path). Safe on the live DB. Does not prove isolation. | PASSED on production (read-only), 2026-11-25 |
 | `foundation.sql` via `local/run.sh` | Automated two-account behaviour test on a throwaway local Postgres 17 holding only the production schema (read-only `pg_dump --schema-only`, no data). Synthetic users only. | PASSED, rollback verified (row counts 0 before/after), 2026-11-25 |
 | `MANUAL_TESTS.md` | Real-browser two-account steps. | NOT RUN |
-| `shared_foundation_reports.sql` via `local/run.sh` | After pending migration 0012: copied private pair-scoped text does not block publication; copied shared-message text in an insight statement is rejected; fixture rollback is checked. | ADDED 2026-12-06; NOT RUN |
+| `shared_foundation_reports.sql` via `local/run.sh` | After pending migration 0012: copied private pair-scoped text does not block publication; copied shared-message text in an insight statement is rejected; both consenting members can read the report; revoking either member's shared-analysis consent hides it from both and blocks comments; fixture rollback is checked. | EXTENDED 2026-12-06; NOT RUN |
 
 Mutation check (local only): weakening the entries read policy or stubbing genesis_join made `foundation.sql` fail as expected (`outsider sees entries`, `partner cannot read shared entry`, `wrong recipient joined`).
 
