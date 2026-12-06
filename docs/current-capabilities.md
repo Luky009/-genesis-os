@@ -8,7 +8,7 @@ This inventory separates implemented source code from features that are actually
 ## Implemented in the application source
 
 - **Dashboard / Control Center:** responsive Genesis shell, six module shortcuts, five-level private mood check-in, profile/pair overview, data/privacy inventory.
-- **Accounts:** Supabase email/password sign-up, sign-in, password reset, session handling and sign-out. Google OAuth is initiated directly through Supabase; the Lovable OAuth button and preview-session broker have been removed. Google provider configuration in Supabase is still required.
+- **Accounts:** Supabase email/password sign-up, sign-in, password reset, session handling and sign-out. Google OAuth is initiated directly through Supabase; the Lovable OAuth button, auth wrapper and preview-session broker have been removed. Google provider configuration in Supabase is still required.
 - **Profiles and pair workspace:** own profile, member/invitation flows and consent-aware onboarding are represented in routes and UI.
 - **Dialog:** chat UI and Supabase Realtime doorbell/client subscription code exist. The realtime SQL migration `0009_chat_realtime_doorbell.sql` is pending; realtime cannot be treated as live until that migration and hosted configuration are verified.
 - **Check-ins and personal entries:** private entries are saved under the signed-in user; sharing is an explicit choice.
@@ -33,7 +33,7 @@ These are source-level CI checks. They do not prove live database behavior or de
 
 1. **Deployment:** no production deployment or end-to-end live URL was verified in this work.
 2. **Environment:** the app needs Supabase URL and publishable key; server-side features need matching runtime Supabase URL and AI gateway credentials. No secrets are stored in this repository.
-3. **Lovable coupling:** the runtime auth flow now uses Supabase directly, but Vite still imports `@lovable.dev/vite-tanstack-config` and the AI server still calls Lovable AI Gateway with `LOVABLE_API_KEY`. The unused auth package remains in the dependency lock pending lockfile regeneration. This is not yet a provider-neutral, standalone GitHub deployment.
+3. **Lovable coupling:** the runtime auth flow and AI server now use Supabase and a configurable OpenAI-compatible provider directly. The AI server requires server-only `AI_API_KEY` and `AI_MODEL`, with optional `AI_BASE_URL` and `AI_API_MODE`. Vite still imports `@lovable.dev/vite-tanstack-config`; the unused Lovable auth package also remains in the dependency lock pending lockfile regeneration. This is not yet a fully independent, standalone GitHub deployment.
 4. **Database:** pending migrations 0009–0012 were not applied. PostgreSQL integration checks for 0011/0012 have not been completed.
 5. **Migration 0012 security:** this branch now limits raw-source scanning to shared chat messages and checks each published insight statement as well as the report summary. A database regression scenario was added for private/shared message boundaries. The SQL scenario has not yet been executed against PostgreSQL; broader substring-coverage and integration verification remain open. Do not deploy this migration until PostgreSQL-tested.
 6. **Archive authenticity:** one OCR SHA-256 pin exists; the original PDF SHA-256 pin is missing. Strict historical archive processing remains blocked.
