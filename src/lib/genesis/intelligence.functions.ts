@@ -38,7 +38,7 @@ export const runIntelligence = createServerFn({ method: 'POST' })
       conversationHistory = (prior ?? []).slice().reverse().slice(0, -1).map(m => {
         const p = m.payload as Record<string, unknown> | null;
         return `${p?.speaker === 'assistant' ? 'AI klon' : 'Uživatel'}: ${String(m.body).slice(0, 6000)}`;
-      }).join('\\n');
+      }).join('\n');
     }
     let q = supabase.from('memory_records').select('id,body,claim_type,occurred_on,page_from,page_to,sensitivity,review_status,source_id,source_author,evidence_kind,certainty,memory_sources!inner(context_role,perspective,origin_note,supplied_by)').eq('owner_id', userId).neq('review_status', 'withdrawn');
     // A relationship archive is working evidence, never a personal profile for a self-clone.
