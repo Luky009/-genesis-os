@@ -4,7 +4,7 @@ Genesis OS source repository. The initial codebase was exported from Lovable pro
 
 ## Current status
 
-This repository now has a standalone source-level build configuration: Supabase authentication, an OpenAI-compatible server-side AI provider, native TanStack Start/Vite plugins and a Nitro Node server target. It is **not yet a verified live deployment**. Unused Lovable dependencies remain in the package manifest/lock pending safe lockfile regeneration.
+This repository now has a standalone source-level build configuration: Supabase authentication, an OpenAI-compatible server-side AI provider, native TanStack Start/Vite plugins and a Nitro Node server target. It is **not yet a verified live deployment**. The package manifest no longer references Lovable packages; a small amount of orphaned package metadata remains in `bun.lock`.
 
 ## Stack
 
