@@ -65,7 +65,7 @@ export function ChatView(){
    const userMessageId=crypto.randomUUID();
    await g.add({id:userMessageId,kind:'message',title:'Vaše zpráva',body:prompt,shared:mode==='shared',couple_id:mode==='shared'?g.pair:null,payload:{mode,speaker:'human',...(mode==='clone'?{thread_id:activeId,clone_id:cloneId}:{})}});
    if(mode==='clone'){
-    const result=await run({data:{module:'clone',recordIds:[],text:prompt,cloneId}});
+    const result=await run({data:{module:'clone',recordIds:[],text:prompt,cloneId,threadId:activeId}});
     if(result.kind==='safety'){
       await g.add({id:crypto.randomUUID(),kind:'message',title:'Bezpečnostní upozornění',body:'AI klon tuto zprávu neanalyzoval. Pokud jde o aktuální ohrožení, volejte 112 nebo 155; Linka první psychické pomoci 116 123.',shared:false,payload:{mode:'clone',speaker:'safety',thread_id:activeId}});
     }else{
