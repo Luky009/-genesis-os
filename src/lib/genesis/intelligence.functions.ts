@@ -33,9 +33,9 @@ export const runIntelligence = createServerFn({ method: 'POST' })
     }
     let conversationHistory = '';
     if (data.module === 'clone' && data.threadId) {
-      const { data: prior, error: historyError } = await supabase.from('entries').select('body,payload,created_at').eq('owner_id', userId).eq('kind', 'message').eq('payload->>mode', 'clone').eq('payload->>thread_id', data.threadId).order('created_at', { ascending: true }).limit(30);
+      const { data: prior, error: historyError } = await supabase.from('entries').select('body,payload,created_at').eq('owner_id', userId).eq('kind', 'message').contains('payload', { mode: 'clone', thread_id: data.threadId }).order('created_at', { ascending: false }).limit(30);
       if (historyError) throw new Error('Historii konverzace se nepodařilo načíst.');
-      conversationHistory = (prior ?? []).map(m => {
+      conversationHistory = (prior ?? []).slice().reverse().slice(0, -1).map(m => {
         const p = m.payload as Record<string, unknown> | null;
         return `${p?.speaker === 'assistant' ? 'AI klon' : 'Uživatel'}: ${String(m.body).slice(0, 6000)}`;
       }).join('\\n');
