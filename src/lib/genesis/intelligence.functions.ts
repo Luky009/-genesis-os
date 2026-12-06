@@ -56,7 +56,7 @@ export const runIntelligence = createServerFn({ method: 'POST' })
     const userRed = redact(data.text);
     // Partner's own perspective is never read here (owner-only RLS); so it is not available.
     const otherAvailable = false;
-    const prompt = `Záznamy (soukromé, vlastník = přihlášený uživatel; vztahový pracovní kontext NENÍ potvrzením druhého partnera):\n${fr.text || '(žádné)'}\n\nVerzovaná doplnění, původní záznam nepřepisují:\n${additions.text || '(žádná)'}\n\nPerspektiva druhé osoby osobně potvrzená jejím účtem: NEDOSTUPNÁ.\n\n${data.module === 'mirror' ? '' : `Text uživatele:\n${userRed.text}`}`;
+    const prompt = `Záznamy (soukromé, vlastník = přihlášený uživatel; vztahový pracovní kontext NENÍ potvrzením druhého partnera):\n${fr.text || '(žádné)'}\n\nVerzovaná doplnění, původní záznam nepřepisují:\n${additions.text || '(žádná)'}\n\n${data.module === 'clone' ? `Předchozí zprávy tohoto soukromého vlákna (chronologicky; pouze kontext, nikoli důkazy):\n${conversationHistory || '(začátek konverzace)'}\n\n` : ''}Perspektiva druhé osoby osobně potvrzená jejím účtem: NEDOSTUPNÁ.\n\n${data.module === 'mirror' ? '' : `Text uživatele:\n${userRed.text}`}`;
     const { runStructured, INTELLIGENCE_MODEL, GatewayError } = await import('./ai/gateway.server');
     try {
       const out = await runStructured(systemPrompts[data.module], prompt);
