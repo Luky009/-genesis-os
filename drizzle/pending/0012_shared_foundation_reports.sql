@@ -108,7 +108,7 @@ BEGIN
  FOR k IN SELECT generate_series(1, length(n)-w+1, 10) LOOP
   IF EXISTS(SELECT 1 FROM public.memory_records r WHERE r.owner_id=who AND r.evidence_kind IN ('original_text','ocr','summary')
        AND strpos(lower(regexp_replace(coalesce(r.body,''),'\s+',' ','g')), substr(n,k,w))>0)
-  OR EXISTS(SELECT 1 FROM public.entries e WHERE e.couple_id=pair AND e.kind='message'
+  OR EXISTS(SELECT 1 FROM public.entries e WHERE e.couple_id=pair AND e.kind='message' AND e.shared IS TRUE
        AND strpos(lower(regexp_replace(coalesce(e.body,''),'\s+',' ','g')), substr(n,k,w))>0) THEN RETURN true; END IF;
  END LOOP;
  RETURN false;
@@ -126,6 +126,8 @@ BEGIN
  FOR i IN SELECT value FROM jsonb_array_elements(insights) LOOP
   t:=i->>'type';
   IF t NOT IN ('fact','preference','interpretation','emotion','contradiction','hypothesis') OR length(coalesce(i->>'statement','')) NOT BETWEEN 1 AND 2000 THEN RAISE EXCEPTION 'Neplatný poznatek.'; END IF;
+  -- Apply the raw-source guard to every published statement, not only the report summary.
+  IF public.genesis_contains_raw_source(i->>'statement') THEN RAISE EXCEPTION 'Poznatek nesmí obsahovat doslovný text zdrojů.'; END IF;
   built:=(SELECT jsonb_agg(r - 'record_id' - 'source_id') FROM jsonb_array_elements(public.genesis_foundation_refs(i->'refs')) r);
   out:=out||jsonb_build_object('type',t,'statement',left(i->>'statement',2000),'conflict_key',left(coalesce(i->>'conflict_key',''),100),'safety',coalesce((i->>'safety')::boolean,false),'certainty','unverified',
    'confidence',CASE WHEN t IN ('interpretation','emotion','contradiction','hypothesis') OR EXISTS(SELECT 1 FROM jsonb_array_elements(built) r WHERE r->>'kind'<>'message') THEN 'low' WHEN i->>'confidence' IN ('medium','high') THEN i->>'confidence' ELSE 'low' END,'refs',built);
