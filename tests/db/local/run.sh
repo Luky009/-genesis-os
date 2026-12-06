@@ -47,5 +47,5 @@ echo "$out6" | grep -q "HISTORICAL FOUNDATION TESTS PASSED" && [ "$left6" = "0" 
 $L -f "$HERE/../../../drizzle/pending/0012_shared_foundation_reports.sql" >/dev/null
 out7=$($L -v ON_ERROR_STOP=0 -f "$HERE/../shared_foundation_reports.sql" 2>&1 || true)
 echo "$out7" | grep -E "ERROR" | head -3
-left7=$($L -Atc "select (select count(*) from public.shared_foundation_reports)+(select count(*) from public.shared_foundation_comments)+(select count(*) from public.entries)+(select count(*) from auth.users)")
+left7=$($L -Atc "select (select count(*) from public.shared_foundation_reports)+(select count(*) from public.shared_foundation_comments)+(select count(*) from public.entries)+(select count(*) from public.members)+(select count(*) from public.couples)+(select count(*) from public.consents)+(select count(*) from public.profiles)+(select count(*) from auth.users)")
 echo "$out7" | grep -q "SHARED FOUNDATION REPORT TESTS PASSED" && [ "$left7" = "0" ] && echo "RESULT7: PASS" || { echo RESULT7: FAIL; exit 1; }
