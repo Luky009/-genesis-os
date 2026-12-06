@@ -120,6 +120,89 @@ nav.fix .i{width:24px;height:24px}
 .feat div{text-align:center;font-size:12px;padding:8px 4px}.feat .i{width:30px;height:30px;color:var(--c);filter:drop-shadow(0 0 6px var(--c));display:block;margin:0 auto 6px}
 footer{margin:22px 4px;font-size:11px;text-align:center;color:var(--mu)}
 @media(max-width:520px){.hero{grid-template-columns:1fr;gap:14px}.top h1{font-size:19px}.badge{display:none}}
+
+/* Final visual polish — Genesis Companion 1.0 */
+:root{
+  color-scheme:dark;
+  --surface:rgba(12,20,48,.82);
+  --line:rgba(112,157,255,.28);
+}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{
+  min-height:100svh;
+  background-color:#030817;
+  background-image:
+    radial-gradient(65% 34% at 0% 0%,rgba(0,212,255,.13),transparent 72%),
+    radial-gradient(58% 34% at 100% 0%,rgba(217,70,239,.13),transparent 72%),
+    radial-gradient(70% 42% at 50% 100%,rgba(59,130,255,.12),transparent 72%),
+    linear-gradient(rgba(82,119,204,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(82,119,204,.035) 1px,transparent 1px);
+  background-size:auto,auto,auto,36px 36px,36px 36px;
+}
+.top{padding:10px 4px 18px}
+.top .logo{filter:drop-shadow(0 0 7px rgba(0,212,255,.75)) drop-shadow(0 0 15px rgba(181,140,246,.3))}
+.top h1{background:linear-gradient(180deg,#fff,#b9d8ff 55%,#c7a6ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px rgba(59,130,255,.32))}
+.badge{border-color:rgba(0,212,255,.55);box-shadow:0 0 18px rgba(59,130,255,.16),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(12px)}
+.hero{
+  position:relative;overflow:hidden;
+  border:1px solid transparent;
+  background:linear-gradient(145deg,rgba(16,31,69,.96),rgba(7,14,37,.97) 60%,rgba(28,16,61,.96)) padding-box,
+    linear-gradient(125deg,#00D4FF,#3B82FF 38%,#B58CF6 68%,#D946EF) border-box;
+  box-shadow:0 18px 42px rgba(0,0,0,.24),0 0 28px rgba(59,130,255,.16),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(45% 90% at 50% 0,rgba(0,212,255,.10),transparent 72%)}
+.hero>*{position:relative;z-index:1}
+.av{box-shadow:0 0 0 5px rgba(0,212,255,.07),0 0 24px rgba(0,212,255,.42),inset 0 1px 0 rgba(255,255,255,.25)}
+.av.p{box-shadow:0 0 0 5px rgba(217,70,239,.07),0 0 24px rgba(217,70,239,.38),inset 0 1px 0 rgba(255,255,255,.22)}
+h3.sec{font-size:clamp(20px,2.4vw,26px);letter-spacing:-.025em;text-shadow:0 0 20px rgba(59,130,255,.28)}
+.fig{transition:transform .22s ease}
+.fig:hover{transform:translateY(-3px)}
+.fig figcaption{color:#dce8ff;text-shadow:0 0 12px rgba(59,130,255,.22)}
+.ph{
+  padding:6px;border-radius:40px;
+  background:linear-gradient(145deg,#b8eaff,#3B82FF 28%,#171c49 50%,#B58CF6 74%,#D946EF);
+  box-shadow:0 0 0 1px rgba(255,255,255,.17),0 0 30px rgba(59,130,255,.36),0 0 72px rgba(217,70,239,.13);
+}
+.scr{
+  border:2px solid rgba(3,8,23,.95);
+  background:radial-gradient(100% 36% at 50% 0,rgba(59,130,255,.24),transparent 72%),#070d26;
+}
+.card{
+  box-shadow:0 0 20px rgba(59,130,255,.17),inset 0 1px 0 rgba(255,255,255,.085);
+  transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+.tile{min-height:112px;justify-content:center}
+.tile .i{filter:drop-shadow(0 0 8px currentColor)}
+.row{min-height:56px;background:linear-gradient(145deg,rgba(19,32,74,.86),rgba(8,15,39,.94))}
+.ck{min-height:48px}
+.inp span{border-color:rgba(91,145,255,.28)}
+.inp .go{box-shadow:0 0 18px rgba(59,130,255,.36)}
+.dock{backdrop-filter:blur(18px);box-shadow:0 -8px 26px rgba(0,0,0,.18)}
+.dock a{min-height:42px;justify-content:center}
+.dock a:focus-visible,.inp span:focus-visible,.tile:focus-visible,.row:focus-visible{
+  outline:2px solid var(--c);outline-offset:3px
+}
+nav.fix{border-top:1px solid rgba(93,146,255,.42);background:rgba(5,11,30,.91);box-shadow:0 -10px 32px rgba(0,0,0,.28)}
+.feat{border-color:rgba(91,145,255,.35);background:linear-gradient(145deg,rgba(15,28,64,.94),rgba(8,13,34,.97))}
+footer{line-height:1.6;max-width:680px;margin:24px auto}
+@media(max-width:700px){
+  body{padding-left:11px;padding-right:11px}
+  .grid{gap:22px 14px}
+  .fig{max-width:330px}
+}
+@media(max-width:520px){
+  .hero{border-radius:16px}
+  .scr{min-height:590px}
+  .fig:hover{transform:none}
+  .dock{margin-left:-11px;margin-right:-11px}
+  nav.fix{left:0;right:0}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .fig,.card{transition:none}
+  .fig:hover{transform:none}
+}
+
 </style>
 </head>
 <body>
