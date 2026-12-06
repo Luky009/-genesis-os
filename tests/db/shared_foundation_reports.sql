@@ -66,6 +66,25 @@ BEGIN
 
  SELECT count(*) INTO n FROM public.shared_foundation_reports WHERE id=report_id;
  IF n<>1 THEN RAISE EXCEPTION 'FAIL: expected exactly one saved report'; END IF;
+
+ -- The other consenting member can read the published report.
+ PERFORM set_config('request.jwt.claims',json_build_object('sub',b,'email','sfr-b@genesis.test')::text,true);
+ SELECT count(*) INTO n FROM public.shared_foundation_reports WHERE id=report_id;
+ IF n<>1 THEN RAISE EXCEPTION 'FAIL: consenting partner cannot read published report'; END IF;
+
+ -- Revoking either member's shared-analysis consent must immediately hide the report from both.
+ PERFORM set_config('request.jwt.claims',json_build_object('sub',a,'email','sfr-a@genesis.test')::text,true);
+ UPDATE public.consents SET shared_analysis='revoked' WHERE user_id=a;
+ PERFORM set_config('request.jwt.claims',json_build_object('sub',b,'email','sfr-b@genesis.test')::text,true);
+ SELECT count(*) INTO n FROM public.shared_foundation_reports WHERE id=report_id;
+ IF n<>0 THEN RAISE EXCEPTION 'FAIL: report remained visible after one member revoked consent'; END IF;
+ ok:=false;
+ BEGIN
+  INSERT INTO public.shared_foundation_comments(report_id,author_id,body)
+  VALUES(report_id,b,'Komentář po odvolání souhlasu nesmí projít.');
+ EXCEPTION WHEN others THEN ok:=true;
+ END;
+ IF NOT ok THEN RAISE EXCEPTION 'FAIL: comment was accepted after consent revocation'; END IF;
  RESET ROLE;
  RAISE EXCEPTION 'SHARED FOUNDATION REPORT TESTS PASSED';
 END $t$;
