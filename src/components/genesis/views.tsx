@@ -68,10 +68,10 @@ export function ChatView(){
    if(mode==='clone'){
     const result=await run({data:{module:'clone',recordIds:[],text:prompt,cloneId,threadId:threadForSend}});
     if(result.kind==='safety'){
-      await g.add({id:crypto.randomUUID(),kind:'message',title:'Bezpečnostní upozornění',body:'AI klon tuto zprávu neanalyzoval. Pokud jde o aktuální ohrožení, volejte 112 nebo 155; Linka první psychické pomoci 116 123.',shared:false,payload:{mode:'clone',speaker:'safety',thread_id:activeId}});
+      await g.add({id:crypto.randomUUID(),kind:'message',title:'Bezpečnostní upozornění',body:'AI klon tuto zprávu neanalyzoval. Pokud jde o aktuální ohrožení, volejte 112 nebo 155; Linka první psychické pomoci 116 123.',shared:false,payload:{mode:'clone',speaker:'safety',thread_id:threadForSend}});
     }else{
       const answer=result.output.clone_reply?.trim()||'Klon nedokázal vytvořit odpověď. Zkuste otázku formulovat jinak.';
-      await g.add({id:crypto.randomUUID(),kind:'message',title:'Odpověď AI klonu',body:answer,shared:false,payload:{mode:'clone',speaker:'assistant',thread_id:activeId,clone_id:cloneId,model:result.model,disclaimer:result.disclaimer,uncertainty:result.output.uncertainty,assumptions:result.output.assumptions,cited_record_ids:result.output.cited_record_ids}});
+      await g.add({id:crypto.randomUUID(),kind:'message',title:'Odpověď AI klonu',body:answer,shared:false,payload:{mode:'clone',speaker:'assistant',thread_id:threadForSend,clone_id:cloneId,model:result.model,disclaimer:result.disclaimer,uncertainty:result.output.uncertainty,assumptions:result.output.assumptions,cited_record_ids:result.output.cited_record_ids}});
     }
    }
    await g.refresh();
