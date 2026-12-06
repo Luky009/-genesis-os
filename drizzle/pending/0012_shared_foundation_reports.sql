@@ -105,7 +105,8 @@ BEGIN
  n:=lower(regexp_replace(coalesce(txt,''),'\s+',' ','g'));
  IF length(n)<w THEN RETURN false; END IF;
  SELECT couple_id INTO pair FROM public.members WHERE user_id=who;
- FOR k IN SELECT generate_series(1, length(n)-w+1, 10) LOOP
+ -- Scan every possible 40-character window; a stride can miss copied text after an arbitrary prefix.
+ FOR k IN SELECT generate_series(1, length(n)-w+1) LOOP
   IF EXISTS(SELECT 1 FROM public.memory_records r WHERE r.owner_id=who AND r.evidence_kind IN ('original_text','ocr','summary')
        AND strpos(lower(regexp_replace(coalesce(r.body,''),'\s+',' ','g')), substr(n,k,w))>0)
   OR EXISTS(SELECT 1 FROM public.entries e WHERE e.couple_id=pair AND e.kind='message' AND e.shared IS TRUE
