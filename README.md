@@ -1,21 +1,31 @@
 # Genesis OS
 
-Private source snapshot of the Genesis OS project, exported from Lovable project `449fc021-2653-4015-8171-b6a0dbfc3acd` at source commit `39abc43374bec752cd9ebac2064715f61a698dc4`.
+Genesis OS is a standalone private application. Lovable is not required for development, hosting, authentication, database access, or AI inference.
 
-## Current status
+## Independent architecture
 
-This is a source-code export, **not yet a verified standalone deployment**. The application still contains Lovable-specific integrations, including its authentication package, AI gateway, and Vite/TanStack configuration. Do not assume it can run independently of Lovable yet.
+- React 19, TypeScript, TanStack Start/Router and Vite
+- Independently managed Supabase project (PostgreSQL, Auth, private Storage and RLS)
+- Server-side OpenAI-compatible provider through the Vercel AI SDK
+- Any Node-compatible hosting platform that supports the TanStack Start server build
 
-## Stack
+## Required environment
 
-- React 19, TypeScript, TanStack Start/Router
-- Supabase client and PostgreSQL/Drizzle schema
-- Vercel AI SDK with Lovable AI Gateway
-- Vitest, Testing Library, ESLint, Prettier
+Copy `.env.example` to `.env` for local development. Configure real values in the hosting provider's secret manager:
+
+- `VITE_SUPABASE_URL`: public Supabase project URL
+- `VITE_SUPABASE_PUBLISHABLE_KEY`: public/publishable Supabase key
+- `SUPABASE_URL`: server-side Supabase URL
+- `SUPABASE_PUBLISHABLE_KEY`: server-side publishable key used with the authenticated user's bearer token
+- `SUPABASE_SERVICE_ROLE_KEY`: server-only key for explicitly privileged operations; never expose to the browser
+- `OPENAI_API_KEY`: server-only AI provider key
+- `GENESIS_AI_MODEL`: optional model name (defaults to `gpt-4.1-mini`)
+
+Never commit credentials or put secret keys in variables prefixed with `VITE_`.
 
 ## Local development
 
-Requires a compatible Node.js runtime and package manager. The repository includes `bun.lock` and `package.json`.
+Requires Bun and a configured independent Supabase project.
 
 ```bash
 bun install
@@ -23,41 +33,18 @@ cp .env.example .env
 bun run dev
 ```
 
-The current app expects Supabase configuration and Lovable-specific services. A working local environment cannot be assumed until the provider integrations are migrated and environment variables are configured.
-
-## Environment variables
-
-See `.env.example` for variable names only. Put real credentials in your local `.env` or deployment secret store. Never commit `.env`, service-role keys, AI keys, or other credentials.
-
-## Tests
+## Checks
 
 ```bash
 bun run test
 bun run lint
 bun run build
-```
+``
 
-These commands are provided for future verification. They have **not** been run against this GitHub export in this environment.
+## Database and production readiness
 
-## Database migrations
+The repository contains committed migrations through 0008 and separately staged migrations 0009–0012. Do not apply the staged migrations to a live database until their dependencies, RLS policies, security-definer functions and PostgreSQL integration tests have been reviewed. The previously connected Lovable database is not assumed to be the independent production database. Provision a new Supabase project, apply a verified migration sequence, and migrate historical private artifacts only through the authenticated import workflow with hashes and provenance preserved.
 
-- `drizzle/migrations/` contains the committed migration history through 0008.
-- `drizzle/pending/` contains migrations 0009–0012. They are intentionally kept separate and **must not be applied to a live database** until reviewed and integration-tested.
+## Deployment
 
-## Security notes
-
-The last reviewed source snapshot had unresolved security findings in shared-report text validation. Treat the application as non-production until those findings are fixed and PostgreSQL integration tests pass.
-
-## Export notes
-
-- Source ref: `39abc43374bec752cd9ebac2064715f61a698dc4`
-- The source `.env` file was intentionally excluded.
-- Binary files `public/favicon.ico`, `public/genesis-192.png`, and `public/genesis-512.png` were not exported by the available source-reading interface. The SVG icon and text assets were exported.
-- No database contents, user archives, credentials, deployments, or live migrations were copied or changed.
-
-## Next steps
-
-1. Verify the exported file inventory and restore the three missing binary assets through a safe binary-capable export.
-2. Replace Lovable authentication, AI gateway, and build configuration with provider-neutral integrations.
-3. Fix the known security findings and run PostgreSQL integration tests.
-4. Configure independent hosting, database, auth, and AI providers.
+Deploy the TanStack Start server build to a Node-compatible host (for example, a managed Node runtime or container platform). Configure the environment variables above, Supabase Auth redirect URLs, SMTP/email settings, private Storage buckets, RLS and backups before inviting users. No Lovable account or credit balance is required.

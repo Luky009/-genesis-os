@@ -1,0 +1,29 @@
+name: Genesis OS independent CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "independent/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install dependencies and refresh lockfile if needed
+        run: bun install
+      - name: TypeScript
+        run: bunx tsc --noEmit
+      - name: Tests
+        run: bun run test
+      - name: Lint
+        run: bun run lint
+      - name: Build
+        run: bun run build
