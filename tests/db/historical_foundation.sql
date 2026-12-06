@@ -1,6 +1,6 @@
 -- SEPARATE TEST DATABASE ONLY. Synthetic A (archive supplier), B (partner), C (outsider). Always aborts.
 DO $t$
-DECLARE a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); c uuid:=gen_random_uuid(); pair uuid; tok uuid; n int; ok boolean; arch uuid:=gen_random_uuid(); p1 uuid; p2 uuid; s1 uuid; m1 uuid; mb uuid; src uuid:=gen_random_uuid(); j jsonb;
+DECLARE a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); c uuid:=gen_random_uuid(); pair uuid; tok uuid; n int; ok boolean; arch uuid:=gen_random_uuid(); p1 uuid; p2 uuid; s1 uuid; m1 uuid; mb uuid; priv uuid; report_id uuid; src uuid:=gen_random_uuid(); j jsonb;
 BEGIN
  INSERT INTO auth.users(id,email,aud,role) VALUES(a,'h-a@genesis.test','authenticated','authenticated'),(b,'h-b@genesis.test','authenticated','authenticated'),(c,'h-c@genesis.test','authenticated','authenticated');
  UPDATE public.profiles SET display_name=CASE WHEN id=a THEN 'Alfa' WHEN id=b THEN 'Beta' ELSE 'Cizí' END WHERE id IN(a,b,c);
@@ -49,6 +49,21 @@ BEGIN
  IF (SELECT sensitivity FROM public.memory_records WHERE source_id=src AND body='e')<>'safety' THEN RAISE EXCEPTION 'FAIL: safety signal'; END IF;
  IF (SELECT source_author FROM public.memory_records WHERE source_id=src AND body='ne')<>'Beta' THEN RAISE EXCEPTION 'FAIL: chat author'; END IF;
  SELECT count(*) INTO n FROM public.memory_records WHERE source_id=src AND conflict_key='k'; IF n<>2 THEN RAISE EXCEPTION 'FAIL: contradictions'; END IF;
+ -- Published statements must be checked too, while private pair-scoped messages are not shared sources.
+ INSERT INTO public.entries(owner_id,couple_id,kind,title,body,shared) VALUES
+  (a,pair,'message','private','PRIVATE-ONLY SENTENCE THAT MUST NOT BE TREATED AS A SHARED SOURCE 1234567890',false)
+  RETURNING id INTO priv;
+ UPDATE public.consents SET historical_archive='granted',shared_analysis='granted' WHERE user_id=b;
+ UPDATE public.consents SET shared_analysis='granted' WHERE user_id=a;
+ IF NOT public.genesis_joint_ready() THEN RAISE EXCEPTION 'FAIL: joint gates not ready for report test'; END IF;
+ report_id:=public.genesis_publish_foundation_report('Bezpečný společný souhrn.',jsonb_build_array(
+  jsonb_build_object('type','fact','statement','PRIVATE-ONLY SENTENCE THAT MUST NOT BE TREATED AS A SHARED SOURCE 1234567890','refs',jsonb_build_array(jsonb_build_object('kind','message','id',m1)))));
+ IF report_id IS NULL THEN RAISE EXCEPTION 'FAIL: private message incorrectly blocked report'; END IF;
+ ok:=false; BEGIN
+  PERFORM public.genesis_publish_foundation_report('Bezpečný společný souhrn.',jsonb_build_array(
+   jsonb_build_object('type','fact','statement','A zpráva','refs',jsonb_build_array(jsonb_build_object('kind','message','id',m1)))));
+ EXCEPTION WHEN others THEN ok:=true; END;
+ IF NOT ok THEN RAISE EXCEPTION 'FAIL: shared source text in published statement accepted'; END IF;
  -- No refs / private entry rejected.
  ok:=false; BEGIN PERFORM public.genesis_save_foundation_insights(gen_random_uuid(),'[{"type":"fact","statement":"x","refs":[]}]'); EXCEPTION WHEN others THEN ok:=true; END; IF NOT ok THEN RAISE EXCEPTION 'FAIL: no refs'; END IF;
  -- Revoke mid-run: B turns clone_learning off; chat stops, archive still allowed for A, saved stays.
