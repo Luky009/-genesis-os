@@ -59,13 +59,14 @@ export function ChatView(){
  async function newThread(){if(!g.user)return;const id=crypto.randomUUID();const title='Nové vlákno · '+new Date().toLocaleString('cs-CZ',{dateStyle:'short',timeStyle:'short'});setBusy(true);try{await g.add({id,kind:'clone_thread',title,body:'Soukromé vlákno AI klonu',shared:false,payload:{mode:'clone_thread',clone_id:cloneId}});await g.refresh();setThreadId(id);}catch(e){toast.error(e instanceof Error?e.message:'Vlákno se nepodařilo vytvořit.');}finally{setBusy(false);}}
  async function send(e:FormEvent){e.preventDefault();const prompt=text.trim();if(!prompt||busy)return;if(mode==='shared'&&!g.pair){toast.error('Nejdříve vytvořte společný prostor.');return;}
   if(mode==='clone'&&!cloneId){toast.error('Nejdříve vytvořte a zapněte vlastní AI klon v Intelligence Core.');return;}
-  if(mode==='clone'&&!activeId){await newThread();return;}
+  let threadForSend=activeId;
+  if(mode==='clone'&&!threadForSend){threadForSend=crypto.randomUUID();const title='Nové vlákno · '+new Date().toLocaleString('cs-CZ',{dateStyle:'short',timeStyle:'short'});try{await g.add({id:threadForSend,kind:'clone_thread',title,body:'Soukromé vlákno AI klonu',shared:false,payload:{mode:'clone_thread',clone_id:cloneId}});setThreadId(threadForSend);await g.refresh();}catch(err){toast.error(err instanceof Error?err.message:'Vlákno se nepodařilo vytvořit.');return;}}
   setBusy(true);setText('');
   try{
    const userMessageId=crypto.randomUUID();
-   await g.add({id:userMessageId,kind:'message',title:'Vaše zpráva',body:prompt,shared:mode==='shared',couple_id:mode==='shared'?g.pair:null,payload:{mode,speaker:'human',...(mode==='clone'?{thread_id:activeId,clone_id:cloneId}:{})}});
+   await g.add({id:userMessageId,kind:'message',title:'Vaše zpráva',body:prompt,shared:mode==='shared',couple_id:mode==='shared'?g.pair:null,payload:{mode,speaker:'human',...(mode==='clone'?{thread_id:threadForSend,clone_id:cloneId}:{})}});
    if(mode==='clone'){
-    const result=await run({data:{module:'clone',recordIds:[],text:prompt,cloneId,threadId:activeId}});
+    const result=await run({data:{module:'clone',recordIds:[],text:prompt,cloneId,threadId:threadForSend}});
     if(result.kind==='safety'){
       await g.add({id:crypto.randomUUID(),kind:'message',title:'Bezpečnostní upozornění',body:'AI klon tuto zprávu neanalyzoval. Pokud jde o aktuální ohrožení, volejte 112 nebo 155; Linka první psychické pomoci 116 123.',shared:false,payload:{mode:'clone',speaker:'safety',thread_id:activeId}});
     }else{
