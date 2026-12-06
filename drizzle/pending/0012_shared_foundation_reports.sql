@@ -1,13 +1,17 @@
 -- Etapa 4D-H shared output layer. PENDING: apply only after separate approval, after 0010 and 0011. Additive.
 
--- Exact package identity pins. Deliberately EMPTY: no verified original hashes are recorded in the project,
--- so the allowlist returns nothing and archive batches/refs stay blocked until the owner supplies the exact
--- SHA-256 of the original PDF and OCR TXT and a separately approved migration inserts them. Never guess hashes.
+-- Exact package identity pins. The PDF hash is computed from the owner-supplied 51-page original;
+-- the OCR hash is computed from the derived Czech OCR TXT. The OCR remains an unverified transcription,
+-- not a substitute for visual review. These hashes identify exact bytes; they do not certify OCR correctness.
 CREATE TABLE public.archive_identity_pins(kind text NOT NULL CHECK (kind IN ('pdf','ocr')), sha256 text NOT NULL CHECK (sha256 ~ '^[a-f0-9]{64}$'), note text, PRIMARY KEY(kind, sha256));
 GRANT ALL ON public.archive_identity_pins TO service_role;
 ALTER TABLE public.archive_identity_pins ENABLE ROW LEVEL SECURITY;
--- Only verified pin: OCR_prepis_51_stran.txt (64 973 bytes), SHA-256 computed by the owner from exact Library bytes. No PDF pin: original PDF not available, so the allowlist stays empty.
-INSERT INTO public.archive_identity_pins(kind,sha256,note) VALUES('ocr','2b9153e40026b1247e17e1834b986ed5fbe252419d8f8392b774d9fb909a3dd8','OCR_prepis_51_stran.txt, 64973 B, owner-verified from Library');
+-- Previously supplied OCR pin retained for backwards compatibility.
+INSERT INTO public.archive_identity_pins(kind,sha256,note) VALUES('ocr','2b9153e40026b1247e17e1834b986ed5fbe252419d8f8392b774d9fb909a3dd8','OCR_prepis_51_stran.txt, prior owner-supplied artifact');
+-- New source package supplied in this conversation. The original PDF is 51 pages; OCR TXT was generated locally with Tesseract ces and is explicitly unverified.
+INSERT INTO public.archive_identity_pins(kind,sha256,note) VALUES
+('pdf','4ceee389befdba2200f5a959a98d97510d1d7a85b2216299565ac0d888e9ccbb','Poslední chat.pdf, 51 pages, 39281867 bytes, SHA-256 computed from supplied original'),
+('ocr','de33e57ad5e089917ab48f92640707b3f0aa200befff4e82f188ca49302c4b6c','Posledni_chat_OCR.txt, 51 pages, Tesseract ces OCR, unverified transcription');
 
 -- Server allowlist: only the caller's imported 51-page original archive (chat_pdf, attached, pdf+ocr artifacts with hashes).
 CREATE OR REPLACE FUNCTION public.genesis_archive_sources() RETURNS uuid[] LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $f$
