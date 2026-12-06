@@ -51,11 +51,11 @@ export function ChatView(){
  const [cloneId,setCloneId]=useState(''); const [clones,setClones]=useState<{id:string;label:string;enabled:boolean}[]>([]);
  const [threadId,setThreadId]=useState(''); const [cloneError,setCloneError]=useState('');
  useEffect(()=>{let live=true; if(!g.user)return; void supabase.from('ai_clones').select('id,label,enabled').eq('owner_id',g.user.id).order('created_at').then(({data,error})=>{if(!live)return;if(error)setCloneError('Klony se nepodařilo načíst.');else{const list=data??[];setClones(list);setCloneId(current=>current&&list.some(x=>x.id===current&&x.enabled)?current:(list.find(x=>x.enabled)?.id??''));}});return()=>{live=false;};},[g.user?.id]);
- const own=g.data?.entries.filter(e=>e.owner_id===g.user?.id)??[];
- const threads=own.filter(e=>e.kind==='clone_thread').sort((a,b)=>a.created_at.localeCompare(b.created_at));
+ const allEntries=g.data?.entries??[]; const own=allEntries.filter(e=>e.owner_id===g.user?.id);
+ const threads=own.filter(e=>e.kind==='clone_thread'&&String(object(e.payload)['clone_id']??'')===cloneId).sort((a,b)=>a.created_at.localeCompare(b.created_at));
  const current=threads.find(t=>t.id===threadId)??threads[threads.length-1];
  const activeId=current?.id??'';
- const messages=own.filter(e=>e.kind==='message'&&object(e.payload)['mode']===(mode==='shared'?'shared':'clone')&&(mode==='shared'||String(object(e.payload)['thread_id']??'')===activeId)).slice().reverse();
+ const messages=allEntries.filter(e=>e.kind==='message'&&object(e.payload)['mode']===(mode==='shared'?'shared':'clone')&&(mode==='shared'||(e.owner_id===g.user?.id&&String(object(e.payload)['thread_id']??'')===activeId))).slice().reverse();
  async function newThread(){if(!g.user)return;const id=crypto.randomUUID();const title='Nové vlákno · '+new Date().toLocaleString('cs-CZ',{dateStyle:'short',timeStyle:'short'});setBusy(true);try{await g.add({id,kind:'clone_thread',title,body:'Soukromé vlákno AI klonu',shared:false,payload:{mode:'clone_thread',clone_id:cloneId}});await g.refresh();setThreadId(id);}catch(e){toast.error(e instanceof Error?e.message:'Vlákno se nepodařilo vytvořit.');}finally{setBusy(false);}}
  async function send(e:FormEvent){e.preventDefault();const prompt=text.trim();if(!prompt||busy)return;if(mode==='shared'&&!g.pair){toast.error('Nejdříve vytvořte společný prostor.');return;}
   if(mode==='clone'&&!cloneId){toast.error('Nejdříve vytvořte a zapněte vlastní AI klon v Intelligence Core.');return;}
