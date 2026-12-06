@@ -64,6 +64,21 @@ BEGIN
  END;
  IF NOT ok THEN RAISE EXCEPTION 'FAIL: copied shared text in insight statement was accepted'; END IF;
 
+ -- A one-character prefix must not evade the source scanner at a 40-character boundary.
+ ok:=false;
+ BEGIN
+  PERFORM public.genesis_publish_foundation_report(
+   'Bezpečný společný souhrn.',
+   jsonb_build_array(jsonb_build_object(
+    'type','fact',
+    'statement','X'||left('SHARED SOURCE SENTENCE THAT MUST BE REJECTED WHEN COPIED INTO A PUBLISHED INSIGHT 1234567890',40),
+    'refs',jsonb_build_array(jsonb_build_object('kind','message','id',shared_message))
+   ))
+  );
+ EXCEPTION WHEN others THEN ok:=true;
+ END;
+ IF NOT ok THEN RAISE EXCEPTION 'FAIL: a prefixed 40-character source copy evaded the scanner'; END IF;
+
  SELECT count(*) INTO n FROM public.shared_foundation_reports WHERE id=report_id;
  IF n<>1 THEN RAISE EXCEPTION 'FAIL: expected exactly one saved report'; END IF;
 
