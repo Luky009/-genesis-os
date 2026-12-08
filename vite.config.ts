@@ -7,14 +7,14 @@ import tsconfigPaths from 'vite-tsconfig-paths';
 
 export default defineConfig({
   plugins: [
-    tsconfigPaths({ projects: ['./tsconfig.json'] }),
+    tsconfigPaths({ projects: ['../tsconfig.json'] }),
     tailwindcss(),
     tanstackStart({
       server: {
         entry: 'server',
       },
     }),
-    nitro({ preset: 'node-server' }),
+    nitro({ preset: 'vercel' }),
     viteReact(),
   ],
   resolve: {
