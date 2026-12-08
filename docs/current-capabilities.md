@@ -1,7 +1,7 @@
 # Genesis OS — practical capability inventory
 
-Updated: 2026-12-06 (archive source and OCR identity pins)
-Source branch: `genesis/completion`
+Updated: 2026-12-08 (working branch genesis/finish-2026-12-08, from genesis/completion + PR #2)
+Source branch: `genesis/completion` (PR #4, draft)
 
 This inventory separates implemented source code from features that are actually available in a deployed environment. A successful CI build is not evidence that Supabase, authentication, AI credentials, database migrations, or a production deployment are configured.
 
@@ -39,7 +39,7 @@ These are source-level CI checks. They do not prove live database behavior or de
 6. **Archive authenticity:** the supplied original PDF and generated OCR transcript now have exact SHA-256 pins in pending migration `0012`. The PDF hash identifies the exact uploaded bytes; OCR output is machine-generated and unverified. The migration is still pending and must pass disposable-PostgreSQL integration tests before deployment.
 7. **AI clones:** the last inspected application database snapshot had zero `ai_clones` rows. The clone screen and server logic exist, but no configured, enabled clone was verified.
 8. **Historical import:** no complete, independently verified ChatGPT ZIP/`conversations.json` import exists. The present archive uploader accepts its documented PDF/OCR/JSON/Markdown formats only.
-9. **Assets:** three binary assets were omitted from the source export: `public/favicon.ico`, `public/genesis-192.png`, and `public/genesis-512.png`.
+9. **Assets:** restored 2026-12-08 from `public/genesis-icon.svg`: `public/favicon.ico`, `public/genesis-192.png`, and `public/genesis-512.png` now exist in the working branch.
 
 ## Repository visibility
 
@@ -47,4 +47,4 @@ The GitHub API reported this repository's visibility as **public** on 2026-12-06
 
 ## Deployment decision
 
-Keep PR #4 as a draft. Do not merge this CI-only PR as evidence of product completion. Do not apply pending migrations or deploy until the blockers above are addressed and verified.
+Working branch `genesis/finish-2026-12-08` (2026-12-08): merged PR #2 clone threads into genesis/completion, removed Lovable error reporting / cron secret names / AI Gateway wording from source, fixed 2 TypeScript errors from PR #2 (`tsc --noEmit` now clean), added mockup Etapa 4.0 brand tokens and Inter font, added free-tier deployment docs (`docs/deployment-free.md`), Vercel config and a static presentation `beta/` with GitHub Pages workflow. Local verification on the working branch: `bun install --frozen-lockfile` PASS, lint 0 errors (9 warnings), tests 84/84 PASS, `tsc --noEmit` PASS, production build PASS, local Node server serves home/chat/auth with HTTP 200. Do not merge into `main` without separate user approval. Do not apply pending migrations or deploy to production until the blockers above are addressed and verified.
