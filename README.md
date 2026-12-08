@@ -1,16 +1,16 @@
 # Genesis OS
 
-Private source snapshot of the Genesis OS project, exported from Lovable project `449fc021-2653-4015-8171-b6a0dbfc3acd` at source commit `39abc43374bec752cd9ebac2064715f61a698dc4`.
+Genesis OS source repository. The initial codebase was exported from Lovable project `449fc021-2653-4015-8171-b6a0dbfc3acd` at source commit `39abc43374bec752cd9ebac2064715f61a698dc4`; subsequent development is tracked in GitHub.
 
 ## Current status
 
-This is a source-code export, **not yet a verified standalone deployment**. The application still contains Lovable-specific integrations, including its authentication package, AI gateway, and Vite/TanStack configuration. Do not assume it can run independently of Lovable yet.
+This repository now has a standalone source-level build configuration: Supabase authentication, an OpenAI-compatible server-side AI provider, native TanStack Start/Vite plugins and a Nitro Node server target. It is **not yet a verified live deployment**. The package manifest no longer references Lovable packages; a small amount of orphaned package metadata remains in `bun.lock`.
 
 ## Stack
 
 - React 19, TypeScript, TanStack Start/Router
 - Supabase client and PostgreSQL/Drizzle schema
-- Vercel AI SDK with Lovable AI Gateway
+- Vercel AI SDK with configurable OpenAI-compatible provider
 - Vitest, Testing Library, ESLint, Prettier
 
 ## Local development
@@ -23,7 +23,7 @@ cp .env.example .env
 bun run dev
 ```
 
-The current app expects Supabase configuration and Lovable-specific services. A working local environment cannot be assumed until the provider integrations are migrated and environment variables are configured.
+The app requires Supabase configuration. AI features additionally require server-only `AI_API_KEY` and `AI_MODEL`; optional `AI_BASE_URL` and `AI_API_MODE` select an OpenAI-compatible endpoint and Responses/Chat API. For OpenRouter, configure its OpenAI-compatible base URL and use `AI_API_MODE=chat`.
 
 ## Environment variables
 
@@ -37,7 +37,7 @@ bun run lint
 bun run build
 ```
 
-These commands are provided for future verification. They have **not** been run against this GitHub export in this environment.
+GitHub Actions has passed frozen dependency installation, ESLint, 14 Vitest files / 84 tests, and a production Nitro build on the `genesis/completion` branch. This does not verify a live Supabase database, AI provider credentials, or deployment.
 
 ## Database migrations
 
@@ -46,7 +46,7 @@ These commands are provided for future verification. They have **not** been run 
 
 ## Security notes
 
-The last reviewed source snapshot had unresolved security findings in shared-report text validation. Treat the application as non-production until those findings are fixed and PostgreSQL integration tests pass.
+The pending migration 0012 source-text guard has been hardened for private/shared message boundaries and per-insight statements. Its new PostgreSQL regression scenario is wired into the disposable local DB runner but has not yet been executed. Treat the application as non-production until pending migrations and live integration behavior are verified.
 
 ## Export notes
 
@@ -58,6 +58,6 @@ The last reviewed source snapshot had unresolved security findings in shared-rep
 ## Next steps
 
 1. Verify the exported file inventory and restore the three missing binary assets through a safe binary-capable export.
-2. Replace Lovable authentication, AI gateway, and build configuration with provider-neutral integrations.
+2. Regenerate the lockfile to remove unused Lovable dependencies, then verify the standalone runtime configuration.
 3. Fix the known security findings and run PostgreSQL integration tests.
-4. Configure independent hosting, database, auth, and AI providers.
+4. Configure independent hosting, database, Supabase auth, and AI providers.

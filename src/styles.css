@@ -96,7 +96,7 @@ h1,h2,h3,p { margin:0; } h1 {font-size:34px;line-height:1.25;font-weight:600;} h
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
 
 /* Living Memory: all surfaces derive from the shared semantic palette. */
-@theme inline { --font-sans: 'Manrope', 'Segoe UI', sans-serif; --font-display: 'Manrope', 'Segoe UI', sans-serif; }
+@theme inline { --font-sans: 'Inter', 'Manrope', 'Segoe UI', sans-serif; --font-display: 'Sora', 'Inter', 'Manrope', sans-serif; }
 .app-main{background:var(--aurora);background-size:100% 800px;background-repeat:no-repeat;}
 .sidebar{background:var(--veil);backdrop-filter:blur(22px);border-color:color-mix(in oklch,var(--border) 60%,transparent);}
 .topbar{background:color-mix(in oklch,var(--background) 55%,transparent);backdrop-filter:blur(18px);}
@@ -185,7 +185,8 @@ h1,h2,h3,p { margin:0; } h1 {font-size:34px;line-height:1.25;font-weight:600;} h
  --depth: 0 12px 36px color-mix(in oklch,var(--background) 50%,transparent);
  --inset-light: inset 0 1px 0 color-mix(in oklch,var(--foreground) 5%,transparent);
  --glow: 0 4px 22px color-mix(in oklch,var(--primary) 16%,transparent);
- --brand-gradient: linear-gradient(110deg,var(--primary),var(--violet));
+ --brand-gradient: linear-gradient(110deg, #00D4FF, #3B82FF 35%, #8B5CF6 70%, #D946EF);
+ --brand-cyan: #00D4FF; --brand-blue: #3B82FF; --brand-violet-hex: #8B5CF6; --brand-pink: #D946EF; --brand-deep: #0B1026;
  --motion-fast: 160ms; --motion-standard: 240ms;
  --motion-ease: cubic-bezier(.2,.7,.2,1);
 }

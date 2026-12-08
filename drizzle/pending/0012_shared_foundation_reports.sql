@@ -1,13 +1,17 @@
 -- Etapa 4D-H shared output layer. PENDING: apply only after separate approval, after 0010 and 0011. Additive.
 
--- Exact package identity pins. Deliberately EMPTY: no verified original hashes are recorded in the project,
--- so the allowlist returns nothing and archive batches/refs stay blocked until the owner supplies the exact
--- SHA-256 of the original PDF and OCR TXT and a separately approved migration inserts them. Never guess hashes.
+-- Exact package identity pins. The PDF hash is computed from the owner-supplied 51-page original;
+-- the OCR hash is computed from the derived Czech OCR TXT. The OCR remains an unverified transcription,
+-- not a substitute for visual review. These hashes identify exact bytes; they do not certify OCR correctness.
 CREATE TABLE public.archive_identity_pins(kind text NOT NULL CHECK (kind IN ('pdf','ocr')), sha256 text NOT NULL CHECK (sha256 ~ '^[a-f0-9]{64}$'), note text, PRIMARY KEY(kind, sha256));
 GRANT ALL ON public.archive_identity_pins TO service_role;
 ALTER TABLE public.archive_identity_pins ENABLE ROW LEVEL SECURITY;
--- Only verified pin: OCR_prepis_51_stran.txt (64 973 bytes), SHA-256 computed by the owner from exact Library bytes. No PDF pin: original PDF not available, so the allowlist stays empty.
-INSERT INTO public.archive_identity_pins(kind,sha256,note) VALUES('ocr','2b9153e40026b1247e17e1834b986ed5fbe252419d8f8392b774d9fb909a3dd8','OCR_prepis_51_stran.txt, 64973 B, owner-verified from Library');
+-- Previously supplied OCR pin retained for backwards compatibility.
+INSERT INTO public.archive_identity_pins(kind,sha256,note) VALUES('ocr','2b9153e40026b1247e17e1834b986ed5fbe252419d8f8392b774d9fb909a3dd8','OCR_prepis_51_stran.txt, prior owner-supplied artifact');
+-- New source package supplied in this conversation. The original PDF is 51 pages; OCR TXT was generated locally with Tesseract ces and is explicitly unverified.
+INSERT INTO public.archive_identity_pins(kind,sha256,note) VALUES
+('pdf','4ceee389befdba2200f5a959a98d97510d1d7a85b2216299565ac0d888e9ccbb','Poslední chat.pdf, 51 pages, 39281867 bytes, SHA-256 computed from supplied original'),
+('ocr','de33e57ad5e089917ab48f92640707b3f0aa200befff4e82f188ca49302c4b6c','Posledni_chat_OCR.txt, 51 pages, Tesseract ces OCR, unverified transcription');
 
 -- Server allowlist: only the caller's imported 51-page original archive (chat_pdf, attached, pdf+ocr artifacts with hashes).
 CREATE OR REPLACE FUNCTION public.genesis_archive_sources() RETURNS uuid[] LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $f$
@@ -105,10 +109,11 @@ BEGIN
  n:=lower(regexp_replace(coalesce(txt,''),'\s+',' ','g'));
  IF length(n)<w THEN RETURN false; END IF;
  SELECT couple_id INTO pair FROM public.members WHERE user_id=who;
- FOR k IN SELECT generate_series(1, length(n)-w+1, 10) LOOP
+ -- Scan every possible 40-character window; a stride can miss copied text after an arbitrary prefix.
+ FOR k IN SELECT generate_series(1, length(n)-w+1) LOOP
   IF EXISTS(SELECT 1 FROM public.memory_records r WHERE r.owner_id=who AND r.evidence_kind IN ('original_text','ocr','summary')
        AND strpos(lower(regexp_replace(coalesce(r.body,''),'\s+',' ','g')), substr(n,k,w))>0)
-  OR EXISTS(SELECT 1 FROM public.entries e WHERE e.couple_id=pair AND e.kind='message'
+  OR EXISTS(SELECT 1 FROM public.entries e WHERE e.couple_id=pair AND e.kind='message' AND e.shared IS TRUE
        AND strpos(lower(regexp_replace(coalesce(e.body,''),'\s+',' ','g')), substr(n,k,w))>0) THEN RETURN true; END IF;
  END LOOP;
  RETURN false;
@@ -126,6 +131,8 @@ BEGIN
  FOR i IN SELECT value FROM jsonb_array_elements(insights) LOOP
   t:=i->>'type';
   IF t NOT IN ('fact','preference','interpretation','emotion','contradiction','hypothesis') OR length(coalesce(i->>'statement','')) NOT BETWEEN 1 AND 2000 THEN RAISE EXCEPTION 'Neplatný poznatek.'; END IF;
+  -- Apply the raw-source guard to every published statement, not only the report summary.
+  IF public.genesis_contains_raw_source(i->>'statement') THEN RAISE EXCEPTION 'Poznatek nesmí obsahovat doslovný text zdrojů.'; END IF;
   built:=(SELECT jsonb_agg(r - 'record_id' - 'source_id') FROM jsonb_array_elements(public.genesis_foundation_refs(i->'refs')) r);
   out:=out||jsonb_build_object('type',t,'statement',left(i->>'statement',2000),'conflict_key',left(coalesce(i->>'conflict_key',''),100),'safety',coalesce((i->>'safety')::boolean,false),'certainty','unverified',
    'confidence',CASE WHEN t IN ('interpretation','emotion','contradiction','hypothesis') OR EXISTS(SELECT 1 FROM jsonb_array_elements(built) r WHERE r->>'kind'<>'message') THEN 'low' WHEN i->>'confidence' IN ('medium','high') THEN i->>'confidence' ELSE 'low' END,'refs',built);

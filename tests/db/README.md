@@ -5,10 +5,11 @@
 | `schema_checks.sql` | Automated, read-only catalog checks (deletion order, no stats tables, forced RLS, function ACLs, search_path). Safe on the live DB. Does not prove isolation. | PASSED on production (read-only), 2026-11-25 |
 | `foundation.sql` via `local/run.sh` | Automated two-account behaviour test on a throwaway local Postgres 17 holding only the production schema (read-only `pg_dump --schema-only`, no data). Synthetic users only. | PASSED, rollback verified (row counts 0 before/after), 2026-11-25 |
 | `MANUAL_TESTS.md` | Real-browser two-account steps. | NOT RUN |
+| `shared_foundation_reports.sql` via `local/run.sh` | After pending migration 0012: copied private pair-scoped text does not block publication; copied shared-message text in an insight statement is rejected; both consenting members can read the report; revoking either member's shared-analysis consent hides it from both and blocks comments; fixture rollback is checked. | EXTENDED 2026-12-06; NOT RUN |
 
 Mutation check (local only): weakening the entries read policy or stubbing genesis_join made `foundation.sql` fail as expected (`outsider sees entries`, `partner cannot read shared entry`, `wrong recipient joined`).
 
-Local run: start Postgres 17 as an unprivileged user with socket dir /tmp/pgtest on port 55432, then `PGBIN=<pg17 bin> tests/db/local/run.sh`.
+Local run: start Postgres 17 as an unprivileged user with socket dir /tmp/pgtest on port 55432, then set `PGBIN=<pg17 bin>` and `SUPABASE_DB_URL` to a read-only schema-dump connection before running `tests/db/local/run.sh`. The runner applies pending migrations 0009–0012 in order and runs their disposable-database suites; never point its write target at a hosted database.
 
 Auth stub limits (`local/auth_stub.sql`): no real auth service, no signed tokens, no email confirmation; `auth.uid()`/`auth.jwt()` read the `request.jwt.claims` setting the same way the hosted API does. Hosted-only grants and roles are approximated. Browser flows (sign-in/out events, password change, consent history UI, Settings copy) remain manual.
 

@@ -8,6 +8,7 @@ const input = z.object({
   recordIds: z.array(z.string().uuid()).max(30).default([]),
   text: z.string().max(6000).default(''),
   cloneId: z.string().uuid().nullable().default(null),
+  threadId: z.string().uuid().nullable().default(null),
 });
 
 /** User-initiated only. Checks consents.accepted AND consents.ai, reads only the caller's own records under RLS, saves nothing. */
@@ -25,6 +26,19 @@ export const runIntelligence = createServerFn({ method: 'POST' })
       if (!data.cloneId || !data.text.trim()) throw new Error('Vyberte klon a napište otázku.');
       const { data: clone } = await supabase.from('ai_clones').select('id,enabled').eq('id', data.cloneId).eq('owner_id', userId).maybeSingle();
       if (!clone?.enabled) throw new Error('Klon neexistuje nebo je vypnutý.');
+      if (data.threadId) {
+        const { data: thread, error: threadError } = await supabase.from('entries').select('id,payload').eq('id', data.threadId).eq('owner_id', userId).eq('kind', 'clone_thread').maybeSingle();
+        if (threadError || !thread || (thread.payload as Record<string, unknown> | null)?.['clone_id'] !== data.cloneId) throw new Error('Konverzační vlákno není dostupné pro tento klon.');
+      }
+    }
+    let conversationHistory = '';
+    if (data.module === 'clone' && data.threadId) {
+      const { data: prior, error: historyError } = await supabase.from('entries').select('body,payload,created_at').eq('owner_id', userId).eq('kind', 'message').contains('payload', { mode: 'clone', thread_id: data.threadId }).order('created_at', { ascending: false }).limit(30);
+      if (historyError) throw new Error('Historii konverzace se nepodařilo načíst.');
+      conversationHistory = (prior ?? []).slice().reverse().slice(0, -1).map(m => {
+        const p = m.payload as Record<string, unknown> | null;
+        return `${p?.['speaker'] === 'assistant' ? 'AI klon' : 'Uživatel'}: ${String(m.body).slice(0, 6000)}`;
+      }).join('\n');
     }
     let q = supabase.from('memory_records').select('id,body,claim_type,occurred_on,page_from,page_to,sensitivity,review_status,source_id,source_author,evidence_kind,certainty,memory_sources!inner(context_role,perspective,origin_note,supplied_by)').eq('owner_id', userId).neq('review_status', 'withdrawn');
     // A relationship archive is working evidence, never a personal profile for a self-clone.
@@ -42,7 +56,7 @@ export const runIntelligence = createServerFn({ method: 'POST' })
     const userRed = redact(data.text);
     // Partner's own perspective is never read here (owner-only RLS); so it is not available.
     const otherAvailable = false;
-    const prompt = `Záznamy (soukromé, vlastník = přihlášený uživatel; vztahový pracovní kontext NENÍ potvrzením druhého partnera):\n${fr.text || '(žádné)'}\n\nVerzovaná doplnění, původní záznam nepřepisují:\n${additions.text || '(žádná)'}\n\nPerspektiva druhé osoby osobně potvrzená jejím účtem: NEDOSTUPNÁ.\n\n${data.module === 'mirror' ? '' : `Text uživatele:\n${userRed.text}`}`;
+    const prompt = `Záznamy (soukromé, vlastník = přihlášený uživatel; vztahový pracovní kontext NENÍ potvrzením druhého partnera):\n${fr.text || '(žádné)'}\n\nVerzovaná doplnění, původní záznam nepřepisují:\n${additions.text || '(žádná)'}\n\n${data.module === 'clone' ? `Předchozí zprávy tohoto soukromého vlákna (chronologicky; pouze kontext, nikoli důkazy):\n${conversationHistory || '(začátek konverzace)'}\n\n` : ''}Perspektiva druhé osoby osobně potvrzená jejím účtem: NEDOSTUPNÁ.\n\n${data.module === 'mirror' ? '' : `Text uživatele:\n${userRed.text}`}`;
     const { runStructured, INTELLIGENCE_MODEL, GatewayError } = await import('./ai/gateway.server');
     try {
       const out = await runStructured(systemPrompts[data.module], prompt);
