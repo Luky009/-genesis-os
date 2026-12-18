@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { ARCHIVE_PAGES, ARCHIVE_MAX_PDF_BYTES, parseArchiveRecords, parseOcrFile, ocrRecords, type ArchiveRecord } from './archive';
+import { ARCHIVE_MIN_PAGES, ARCHIVE_MAX_PAGES, ARCHIVE_MAX_PDF_BYTES, parseArchiveRecords, parseOcrFile, ocrRecords, type ArchiveRecord } from './archive';
 
 const uuid = z.string().uuid();
 export const uploadArchive = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((x: unknown) => {
@@ -22,8 +22,8 @@ export const uploadArchive = createServerFn({ method: 'POST' }).middleware([requ
   const { PDFDocument } = await import('pdf-lib');
   try {
     const pdf = await PDFDocument.load(bytes);
-    if (pdf.getPageCount() !== ARCHIVE_PAGES) throw new Error('pages');
-  } catch { throw new Error('Originální PDF musí být čitelné, nešifrované a mít přesně 51 stran.'); }
+    const pageCount = pdf.getPageCount(); if (pageCount < ARCHIVE_MIN_PAGES || pageCount > ARCHIVE_MAX_PAGES) throw new Error('pages');
+  } catch { throw new Error('Originální PDF musí být čitelné, nešifrované a mít 1–51 stran.'); }
   const files: { kind: string; path: string; bytes: Uint8Array; mime: string }[] = [{ kind: 'pdf', path: `${userId}/${sourceId}/original.pdf`, bytes, mime: 'application/pdf' }];
   const records: ArchiveRecord[] = [];
   for (const kind of ['ocr', 'records'] as const) {
@@ -33,7 +33,7 @@ export const uploadArchive = createServerFn({ method: 'POST' }).middleware([requ
     const text = await file.text();
     const isJson = kind === 'records' || text.trimStart().startsWith('{');
     try { records.push(...(kind === 'ocr' ? ocrRecords(parseOcrFile(text)) : parseArchiveRecords(text))); }
-    catch { throw new Error(kind === 'ocr' ? 'OCR TXT nebo JSON musí obsahovat 51 jedinečných očíslovaných stran, text do 10 000 znaků na stranu.' : 'Záznamy JSON nemají platnou provenienci nebo čísla stran 1–51.'); }
+    catch { throw new Error(kind === 'ocr' ? 'OCR TXT nebo JSON musí obsahovat 1–51 jedinečných očíslovaných stran souvisle od 1, text do 10 000 znaků na stranu.' : 'Záznamy JSON nemají platnou provenienci nebo čísla stran 1–51.'); }
     files.push({ kind, path: `${userId}/${sourceId}/${kind}.${isJson ? 'json' : 'txt'}`, bytes: new Uint8Array(await file.arrayBuffer()), mime: isJson ? 'application/json' : 'text/plain' });
   }
   for (const kind of ['history_markdown', 'readme'] as const) {
@@ -64,7 +64,7 @@ export const uploadArchive = createServerFn({ method: 'POST' }).middleware([requ
     throw error;
   }
 });
-export const archiveLink = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((x: unknown) => z.object({ artifactId: uuid, page: z.number().int().min(1).max(51).default(1) }).parse(x)).handler(async ({ data, context }) => {
+export const archiveLink = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((x: unknown) => z.object({ artifactId: uuid, page: z.number().int().min(1).max(ARCHIVE_MAX_PAGES).default(1) }).parse(x)).handler(async ({ data, context }) => {
   const { data: artifact } = await context.supabase.from('memory_artifacts').select('object_path,kind').eq('id', data.artifactId).eq('owner_id', context.userId).maybeSingle();
   if (!artifact) throw new Error('Soubor není dostupný.');
   const { data: link, error } = await context.supabase.storage.from('genesis-archives').createSignedUrl(artifact.object_path, 60);

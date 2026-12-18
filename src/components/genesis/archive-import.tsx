@@ -30,7 +30,7 @@ export function ArchiveImport({ consented, sources, onSaved }: { consented: bool
     } catch { setPreview('Přepis nebo strukturované záznamy nejsou platné. Nic není importováno.'); }
   }
   function template(kind: 'ocr' | 'records') {
-    const value = kind === 'ocr' ? { pages: Array.from({ length: 51 }, (_, i) => ({ page: i + 1, text: '', media_unavailable: false })) } : { records: [], schema: { body: 'string', page_from: '1–51', page_to: '1–51', occurred_on: 'YYYY-MM-DD nebo null', claim_type: 'direct_quote | paraphrase | interpretation | hypothesis', evidence_kind: 'original_text | ocr | summary | interpretation', source_author: 'autor výpovědi (ne dodavatel)', conflict_key: 'společný klíč konfliktních verzí', people: [], topics: [], media_unavailable: false } };
+    const value = kind === 'ocr' ? { pages: Array.from({ length: 13 }, (_, i) => ({ page: i + 1, text: '', media_unavailable: false })) } : { records: [], schema: { body: 'string', page_from: '1–51', page_to: '1–51', occurred_on: 'YYYY-MM-DD nebo null', claim_type: 'direct_quote | paraphrase | interpretation | hypothesis', evidence_kind: 'original_text | ocr | summary | interpretation', source_author: 'autor výpovědi (ne dodavatel)', conflict_key: 'společný klíč konfliktních verzí', people: [], topics: [], media_unavailable: false } };
     const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a'); a.href = url; a.download = `genesis-${kind}-schema.json`; a.click(); URL.revokeObjectURL(url);
   }
@@ -46,9 +46,9 @@ export function ArchiveImport({ consented, sources, onSaved }: { consented: bool
   }
   return <section className='content-section'>
     <h2><Archive size={18} /> Archiv Bára × Lukáš · soukromý import</h2>
-    <p>Jednostranně dodaný pracovní kontext. Není to potvrzení Báry ani povolení zpřístupnit jí data. Originál má 51 stran; OCR není ověřená citace.</p>
+    <p>Jednostranně dodaný pracovní kontext. Není to potvrzení Báry ani povolení zpřístupnit jí data. Originál může mít 1–51 stran; OCR není ověřená citace.</p>
     <form ref={form} onSubmit={e => void submit(e)} className='form-stack mt-4'>
-      <label className='field'><span>Originální PDF · 51 stran, nejvýše 40 MB</span><Input name='pdf' type='file' accept='application/pdf' required disabled={busy} onChange={() => void inspect()} /></label>
+      <label className='field'><span>Originální PDF · 1–51 stran, nejvýše 40 MB</span><Input name='pdf' type='file' accept='application/pdf' required disabled={busy} onChange={() => void inspect()} /></label>
       <label className='field'><span>OCR po stranách · TXT nebo JSON, volitelné</span><Input name='ocr' type='file' accept='text/plain,application/json,.txt,.json' disabled={busy} onChange={() => void inspect()} /></label>
       <label className='field'><span>Strukturované záznamy s proveniencí · JSON, volitelné</span><Input name='records' type='file' accept='application/json,.json' disabled={busy} onChange={() => void inspect()} /></label>
       <label className='field'><span>Historická paměť · Markdown, volitelné</span><Input name='history_markdown' type='file' accept='.md,text/markdown' disabled={busy} onChange={() => void inspect()} /></label>
