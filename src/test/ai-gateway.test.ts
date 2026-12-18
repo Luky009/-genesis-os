@@ -153,18 +153,54 @@ describe("runStructured fallback", () => {
         "X-Title": "Genesis OS",
       },
     });
-    expect(mocks.chat.mock.calls.map(([model]) => model)).toEqual([...OPENROUTER_FREE_MODELS]);
+    expect(mocks.chat.mock.calls.map(([model]) => model)).toEqual(
+      OPENROUTER_FREE_MODELS.slice(0, 3),
+    );
     expect(mocks.responses).not.toHaveBeenCalled();
     expect(mocks.streamText).toHaveBeenCalledTimes(3);
     expect(mocks.streamText.mock.calls[0]?.[0]).not.toHaveProperty("providerOptions");
   });
 
-  it("gives up after at most three attempts on 5xx", async () => {
+  it("gives up after at most five attempts on 5xx", async () => {
     setEnv({ AI_API_KEY: "sk-or-test-key" });
     mocks.streamText.mockImplementation(() => ({ output: Promise.reject(providerError(503)) }));
 
     await expect(runStructured("instructions", "text")).rejects.toMatchObject({ status: 503 });
-    expect(mocks.streamText).toHaveBeenCalledTimes(3);
+    expect(mocks.streamText).toHaveBeenCalledTimes(5);
+  });
+
+  it("retries plain JSON on the same model when structured output is rejected with 400", async () => {
+    setEnv({ AI_API_KEY: "sk-or-test-key" });
+    const outcomes = [
+      { output: Promise.reject(providerError(400)) },
+      { text: Promise.resolve('```json\n{"ok":true}\n```') },
+    ];
+    mocks.streamText.mockImplementation(() => outcomes.shift());
+
+    await expect(runStructured("instructions", "text")).resolves.toEqual({ ok: true });
+    expect(mocks.streamText).toHaveBeenCalledTimes(2);
+    expect(mocks.chat.mock.calls.map(([model]) => model)).toEqual([
+      OPENROUTER_FREE_MODELS[0],
+      OPENROUTER_FREE_MODELS[0],
+    ]);
+    expect(mocks.streamText.mock.calls[1]?.[0]).not.toHaveProperty("output");
+  });
+
+  it("falls back to the next model when plain-JSON retry also fails", async () => {
+    setEnv({ AI_API_KEY: "sk-or-test-key" });
+    const outcomes = [
+      { output: Promise.reject(providerError(400)) },
+      { text: Promise.reject(providerError(429)) },
+      { output: Promise.resolve({ ok: true }) },
+    ];
+    mocks.streamText.mockImplementation(() => outcomes.shift());
+
+    await expect(runStructured("instructions", "text")).resolves.toEqual({ ok: true });
+    expect(mocks.chat.mock.calls.map(([model]) => model)).toEqual([
+      OPENROUTER_FREE_MODELS[0],
+      OPENROUTER_FREE_MODELS[0],
+      OPENROUTER_FREE_MODELS[1],
+    ]);
   });
 
   it("does not fall back on non-retryable errors", async () => {

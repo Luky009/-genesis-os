@@ -7,17 +7,22 @@ export const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 /**
  * Free OpenRouter models tried in order when AI_MODEL is not set
  * (verified against GET https://openrouter.ai/api/v1/models on 2026-12-18).
- * At most these three attempts are made per request.
+ * Models whose endpoints advertise `structured_outputs` come first: the
+ * Gemma free endpoints only advertise `response_format`, so a strict
+ * json_schema request can be rejected (400) or rate-limited upstream.
+ * At most these five attempts are made per request.
  */
 export const OPENROUTER_FREE_MODELS = [
+  "z-ai/glm-5.3:free",
+  "nvidia/nemotron-3.5-super-vl:free",
+  "liquid/lfm-3-1.7b:free",
   "google/gemma-4-31b-it:free",
   "google/gemma-4-26b-a4b-it:free",
-  "z-ai/glm-5.3:free",
 ] as const;
 
 const DEFAULT_HTTP_REFERER = "https://genesis-os-mocha.vercel.app";
 const DEFAULT_APP_NAME = "Genesis OS";
-const MAX_MODEL_ATTEMPTS = 3;
+const MAX_MODEL_ATTEMPTS = 5;
 
 export class GatewayError extends Error {
   constructor(
@@ -129,8 +134,44 @@ function extractStatusCode(error: unknown): number | undefined {
 /** Model-level failures where another free model may succeed. */
 function isFallbackStatus(status: number | undefined): boolean {
   return (
-    status === 404 || status === 429 || (status !== undefined && status >= 500 && status <= 599)
+    status === 400 ||
+    status === 404 ||
+    status === 422 ||
+    status === 429 ||
+    (status !== undefined && status >= 500 && status <= 599)
   );
+}
+
+/**
+ * Failures that suggest the endpoint rejected the structured-output
+ * request itself (unsupported response_format/json_schema) or returned
+ * text that did not parse into the schema. Worth one plain-JSON retry
+ * on the same model before moving on.
+ */
+function isStructuredOutputFailure(error: unknown, status: number | undefined): boolean {
+  if (status === 400 || status === 422) return true;
+  const err = error as { name?: string; message?: string } | null;
+  if (err?.name === "AI_NoObjectGeneratedError" || err?.name === "NoObjectGeneratedError") {
+    return true;
+  }
+  return /no object generated|could not parse|response_format|json_schema|structured/i.test(
+    err?.message ?? "",
+  );
+}
+
+function parsePlainJson<T>(text: string): T {
+  const cleaned = text
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/, "");
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
+  if (start === -1 || end <= start) throw new Error("AI nevrátila platný JSON.");
+  const parsed: unknown = JSON.parse(cleaned.slice(start, end + 1));
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("AI nevrátila platný JSON objekt.");
+  }
+  return parsed as T;
 }
 
 function toGatewayError(error: unknown): GatewayError {
@@ -141,9 +182,15 @@ function toGatewayError(error: unknown): GatewayError {
       ? "Poskytovatel AI odmítl požadavek kvůli kvótě nebo fakturaci."
       : status === 429
         ? "AI je momentálně přetížená, zkuste to za chvíli."
-        : status === 403
-          ? "Poskytovatel AI odmítl přístup."
-          : "AI analýzu se nepodařilo dokončit.";
+        : status === 400 || status === 422
+          ? "Model AI odmítl požadovaný formát odpovědi. Zkuste to prosím znovu."
+          : status === 401
+            ? "Klíč AI na serveru není platný."
+            : status === 403
+              ? "Poskytovatel AI odmítl přístup."
+              : status === 404
+                ? "Nastavený model AI není dostupný."
+                : "AI analýzu se nepodařilo dokončit.";
   console.error("intelligence provider error", status, err?.message);
   return new GatewayError(status, message);
 }
@@ -163,15 +210,19 @@ export async function runStructured<T = IntelligenceOutput>(
   });
 
   const models = config.models.slice(0, MAX_MODEL_ATTEMPTS);
+  const isAborted = () => signal?.aborted === true;
   let lastError: unknown;
-  for (const [index, modelName] of models.entries()) {
+
+  const attempt = async (modelName: string, structured: boolean): Promise<T> => {
     const model = config.mode === "chat" ? provider.chat(modelName) : provider.responses(modelName);
     let failure: unknown;
     const result = streamText({
       model,
-      system: instructions,
+      system: structured
+        ? instructions
+        : `${instructions}\n\nOdpověz POUZE platným JSON objektem podle tohoto schématu, bez markdownu a bez dalšího textu:\n${JSON.stringify(schema)}`,
       messages: [{ role: "user", content: userText }],
-      output: Output.object({ schema: jsonSchema<T>(schema as never) }),
+      ...(structured ? { output: Output.object({ schema: jsonSchema<T>(schema as never) }) } : {}),
       maxRetries: 0,
       ...(signal ? { abortSignal: signal } : {}),
       onError: ({ error }) => {
@@ -191,21 +242,47 @@ export async function runStructured<T = IntelligenceOutput>(
           }
         : {}),
     });
-
     try {
-      const output = (await result.output) as T;
+      return structured ? ((await result.output) as T) : parsePlainJson<T>(await result.text);
+    } catch (error) {
+      throw failure ?? error;
+    }
+  };
+
+  for (const [index, modelName] of models.entries()) {
+    try {
+      const output = await attempt(modelName, true);
       if (index > 0) console.info("intelligence fallback model succeeded", modelName);
       return output;
     } catch (error) {
-      lastError = failure ?? error;
+      lastError = error;
       const aborted =
-        signal?.aborted === true || (lastError as { name?: string } | null)?.name === "AbortError";
+        isAborted() || (lastError as { name?: string } | null)?.name === "AbortError";
+      if (aborted) break;
       const status = extractStatusCode(lastError);
-      if (aborted || index === models.length - 1 || !isFallbackStatus(status)) break;
+
+      // Endpoint rejected the structured-output format (or returned
+      // unparsable text): one plain-JSON retry on the same model.
+      if (config.mode === "chat" && isStructuredOutputFailure(lastError, status)) {
+        try {
+          const output = await attempt(modelName, false);
+          console.info("intelligence plain-json retry succeeded", modelName);
+          return output;
+        } catch (plainError) {
+          lastError = plainError;
+          const plainAborted =
+            isAborted() ||
+            (lastError as { name?: string } | null)?.name === "AbortError";
+          if (plainAborted) break;
+        }
+      }
+
+      const finalStatus = extractStatusCode(lastError);
+      if (index === models.length - 1 || !isFallbackStatus(finalStatus)) break;
       console.warn(
         "intelligence model failed, trying fallback",
         modelName,
-        status,
+        finalStatus,
         "next:",
         models[index + 1],
       );
