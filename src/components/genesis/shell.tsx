@@ -1,5 +1,5 @@
 import { Link, useLocation } from '@tanstack/react-router';
-import { Archive, Brain, LayoutDashboard, UsersRound, BookHeart, MessageCircle, Scale, ShieldCheck, Fingerprint, LogOut, ArrowUpRight, ChevronLeft, Heart, Activity, Settings, Menu, Infinity as InfinityIcon } from 'lucide-react';
+import { Archive, BarChart3, Brain, LayoutDashboard, UsersRound, BookHeart, MessageCircle, Mic, Scale, ShieldCheck, Fingerprint, LogOut, ArrowUpRight, ChevronLeft, Heart, Activity, Settings, Menu, Infinity as InfinityIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle, SheetDescription, SheetTrigger } from '@/components/ui/sheet';
@@ -7,18 +7,21 @@ import { useGenesis } from './provider';
 import { InfinityMark } from './infinity-mark';
 
 const nav = [
-  { to: '/', label: 'Přehled', icon: LayoutDashboard },
-  { to: '/profiles', label: 'Osobní profily', icon: UsersRound },
-  { to: '/memories', label: 'Vzpomínky', icon: BookHeart },
-  { to: '/memory', label: 'Genesis Memory', icon: Archive },
-  { to: '/intelligence', label: 'Intelligence', icon: Brain },
+  { to: '/', label: 'Ovládací centrum', icon: LayoutDashboard },
+  { to: '/chat', label: 'Chat', icon: MessageCircle },
+  { to: '/intelligence', label: 'AI Klony', icon: Brain },
+  { to: '/memory', label: 'Paměť & Učení', icon: BookHeart },
+  { to: '/assistant', label: 'Genesis – Asistent', icon: Mic },
+  { to: '/analytics', label: 'Analýzy & Vzorec', icon: BarChart3 },
   { to: '/heart-week', label: 'Heart Week', icon: Heart },
+  { to: '/archive', label: 'Archiv', icon: Archive },
   { to: '/checkin', label: 'Check-in', icon: Activity },
-  { to: '/chat', label: 'Prostor pro dialog', icon: MessageCircle },
+  { to: '/memories', label: 'Vzpomínky', icon: BookHeart },
+  { to: '/profiles', label: 'Osobní profily', icon: UsersRound },
   { to: '/duel', label: 'Duel', icon: Scale },
   { to: '/explainer', label: 'Proč takto?', icon: Fingerprint },
   { to: '/audit', label: 'Auditní deník', icon: ShieldCheck },
-  { to: '/settings', label: 'Nastavení', icon: Settings },
+  { to: '/settings', label: 'Nastavení & Soukromí', icon: Settings },
 ] as const;
 
 export function Logo() {
@@ -31,9 +34,9 @@ export function Logo() {
 function Navigation({ close, label }: { close: () => void; label: string }) {
   const location = useLocation();
   return <nav aria-label={label}>{nav.map(({ to, label: text, icon: Icon }, index) => <div key={to}>
-    {index === 1 && <div className='nav-group-label'>VAŠE PERSPEKTIVA</div>}
-    {index === 5 && <div className='nav-group-label'>SPOLEČNÝ PROSTOR</div>}
-    {index === 10 && <div className='nav-group-label'>DŮVĚRA A SOUKROMÍ</div>}
+    {index === 1 && <div className='nav-group-label'>MODULY GENESIS</div>}
+    {index === 8 && <div className='nav-group-label'>VAŠE PERSPEKTIVA</div>}
+    {index === 12 && <div className='nav-group-label'>DŮVĚRA A SOUKROMÍ</div>}
     <Button asChild variant='ghost' className={`nav-item ${location.pathname === to ? 'active' : ''}`}>
       <Link to={to} onClick={close} aria-current={location.pathname === to ? 'page' : undefined}><span className='nav-icon'><Icon/></span>{text}{location.pathname === to && <span className='nav-active-dot'/>}</Link>
     </Button>
@@ -63,8 +66,8 @@ export function Shell({ children }: { children: ReactNode }) {
       <footer className='app-footer'><span><InfinityIcon size={16}/> S respektem k vám oběma.</span><span>Není terapie, diagnóza ani krizová pomoc.</span></footer>
     </div>
     <nav className='bottom-nav' aria-label='Hlavní navigace'>
-      {([['/', 'Domů', LayoutDashboard], ['/chat', 'Dialog', MessageCircle]] as const).map(([to, text, Icon]) => <Button asChild variant='ghost' key={to}><Link to={to} aria-current={location.pathname === to ? 'page' : undefined}><Icon/><span>{text}</span></Link></Button>)}
-      <Button asChild variant='ghost' className='dock-core'><Link to='/intelligence' aria-current={location.pathname === '/intelligence' ? 'page' : undefined} aria-label='Intelligence'><span className='dock-orb'><InfinityIcon/></span><span>Intelligence</span></Link></Button>
+      {([['/', 'Domů', LayoutDashboard], ['/chat', 'Chat', MessageCircle]] as const).map(([to, text, Icon]) => <Button asChild variant='ghost' key={to}><Link to={to} aria-current={location.pathname === to ? 'page' : undefined}><Icon/><span>{text}</span></Link></Button>)}
+      <Button asChild variant='ghost' className='dock-core'><Link to='/assistant' aria-current={location.pathname === '/assistant' ? 'page' : undefined} aria-label='Genesis – Asistent'><span className='dock-orb'><Mic/></span><span>Asistent</span></Link></Button>
       <Button asChild variant='ghost'><Link to='/memory' aria-current={location.pathname === '/memory' ? 'page' : undefined}><Archive/><span>Paměť</span></Link></Button>
       <SheetTrigger asChild><Button variant='ghost' aria-label='Všechny moduly'><Menu/><span>Více</span></Button></SheetTrigger>
     </nav>

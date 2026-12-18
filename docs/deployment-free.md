@@ -15,9 +15,25 @@ Cíl: plná aplikace běží na bezplatných tarifech. Žádné placené plány,
    - `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`
    - `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
      (service-role pouze server, nikdy do prohlížeče)
-   - `AI_API_KEY`, `AI_MODEL`, `AI_BASE_URL=https://openrouter.ai/api/v1`,
-     `AI_API_MODE=chat` — bezplatný model označený `:free` na openrouter.ai/models
-   - `GENESIS_CRON_SECRET` (jen pokud se použije cron endpoint)
+   - `AI_API_KEY` — stačí samotný OpenRouter klíč (`sk-or-…`, jen free
+     modely). Gateway si pak sama dosadí `AI_BASE_URL=https://openrouter.ai/api/v1`,
+     režim `chat`, hlavičky `HTTP-Referer`/`X-Title` a bezplatný model
+     `google/gemma-4-31b-it:free`; při chybě 404/429/5xx zkusí ještě
+     `google/gemma-4-26b-a4b-it:free` a `z-ai/glm-5.3:free` (max 3 pokusy).
+     Volitelně lze nastavit `AI_MODEL` (explicitní model má přednost a
+     fallback se pak nepoužije), `AI_BASE_URL`, `AI_API_MODE`
+     (`chat`/`responses`), `AI_HTTP_REFERER` a `AI_APP_NAME`. Pro přímý
+     OpenAI klíč je naopak `AI_MODEL` povinný a výchozí režim je `responses`.
+   - `GENESIS_CRON_SECRET` zatím NENÍ potřeba: aplikace žádný cron
+     endpoint nemá (`authenticateCronRequest` v
+     `src/integrations/supabase/cron-auth.ts` nikdo nevolá a `vercel.json`
+     žádný cron nedefinuje). Až cron endpoint vznikne, nastav ve Vercelu
+     (Project Settings → Environment Variables, Production) dlouhý náhodný
+     secret jako `GENESIS_CRON_SECRET` a endpoint volej s hlavičkou
+     `Authorization: Bearer <secret>`; při rotaci může dočasně platit i
+     `GENESIS_CRON_SECRET_PREVIOUS`. Pozor: Vercel Cron sám posílá
+     `Authorization: Bearer $CRON_SECRET`, takže pro něj by bylo nutné
+     názvy sladit.
 5. Deploy. Vercel dá bezplatnou subdoménu s HTTPS.
 
 Bezplatný tarif má limity (např. nečinnost / kvóty) — funkčnost tím není

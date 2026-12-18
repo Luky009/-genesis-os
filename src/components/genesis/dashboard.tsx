@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Activity, Archive, ArrowRight, BookHeart, Brain, Check, ChevronRight, Cloud, Frown, Heart, Infinity as InfinityIcon, LockKeyhole, Meh, MessageCircle, Scale, ShieldCheck, Smile, Sun, UserRound } from 'lucide-react';
+import { Activity, Archive, ArrowRight, BarChart3, BookHeart, Brain, Check, ChevronRight, Cloud, Frown, Heart, Infinity as InfinityIcon, LockKeyhole, Meh, MessageCircle, Mic, Settings, ShieldCheck, Smile, Sun, UserRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useGenesis } from './provider';
 import { Shell, Loading } from './shell';
@@ -9,12 +9,14 @@ import { InfinityMark } from './infinity-mark';
 
 const moods = [{ label: 'Náročně', icon: Frown }, { label: 'Nic moc', icon: Cloud }, { label: 'Tak napůl', icon: Meh }, { label: 'Dobře', icon: Smile }, { label: 'Skvěle', icon: Sun }];
 const modules = [
-  { to: '/chat', title: 'Dialog', caption: 'Prostor pro slova', icon: MessageCircle, tone: 'blue' },
-  { to: '/intelligence', title: 'Intelligence', caption: 'Reflexe & klon', icon: Brain, tone: 'violet' },
-  { to: '/memory', title: 'Paměť', caption: 'Historie & archiv', icon: Archive, tone: 'violet' },
+  { to: '/chat', title: 'Chat', caption: 'Lukáš × Bára', icon: MessageCircle, tone: 'blue' },
+  { to: '/intelligence', title: 'AI Klony', caption: 'L & B · simulace', icon: Brain, tone: 'violet' },
+  { to: '/memory', title: 'Paměť & Učení', caption: 'Zdroje a vzorce', icon: BookHeart, tone: 'violet' },
   { to: '/heart-week', title: 'Heart Week', caption: 'Vztahový modul', icon: Heart, tone: 'blue' },
-  { to: '/duel', title: 'Vyjasnění', caption: 'Vedle sebe', icon: Scale, tone: 'blue' },
-  { to: '/memories', title: 'Vzpomínky', caption: 'Co si uchovat', icon: BookHeart, tone: 'violet' },
+  { to: '/assistant', title: 'Genesis – Asistent', caption: 'Hlas a rychlé akce', icon: Mic, tone: 'blue' },
+  { to: '/analytics', title: 'Analýzy & Vzorec', caption: 'Z vašich záznamů', icon: BarChart3, tone: 'violet' },
+  { to: '/archive', title: 'Archiv', caption: 'Zprávy a vzpomínky', icon: Archive, tone: 'violet' },
+  { to: '/settings', title: 'Nastavení & Soukromí', caption: 'Vaše hranice', icon: Settings, tone: 'blue' },
 ] as const;
 
 export function Dashboard() {
@@ -53,7 +55,7 @@ export function Dashboard() {
         <InfinityIcon className='cc-link' aria-hidden='true'/>
         <Link to='/workspace' className='cc-person is-partner'><span className='person-avatar'>{partner?.display_name ? partner.display_name.slice(0, 1) : <UserRound/>}</span><span><strong>{partner?.display_name || 'Partner'}</strong><small>{partner ? 'Vlastní hranice' : 'Čeká na pozvání'}</small></span></Link>
       </section>
-      <details className='home-inventory'><summary><ShieldCheck size={15}/> Vaše data a soukromí<ChevronRight size={16}/></summary><DataInventory compact/><Button asChild variant='link'><Link to='/settings'>Moje soukromí<ArrowRight/></Link></Button></details>
+      <details className='home-inventory'><summary><ShieldCheck size={15}/> Vaše data a soukromí<ChevronRight size={16}/></summary><DataInventory compact/><Button asChild variant='link'><Link to='/settings'>Nastavení & Soukromí<ArrowRight/></Link></Button></details>
     </>}
   </div></Shell>;
 }

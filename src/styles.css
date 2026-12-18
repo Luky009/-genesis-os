@@ -617,3 +617,42 @@ small {font-size:12px;}
 .auth-page input {border-radius:12px;}
 .auth-page button[type=submit] {border-radius:999px;background:linear-gradient(135deg,var(--violet),var(--primary));color:var(--foreground);box-shadow:var(--neon-violet-shadow);}
 .auth-page .border-input,.auth-page [class*=outline] {border-radius:999px;}
+/* Etapa 4.0 screens: Asistent, Analýzy & Vzorec, Archiv (screens-4.tsx). */
+.g4-stack {display:flex;flex-direction:column;max-width:760px;margin:0 auto;width:100%;}
+.g4-actions {display:flex;flex-direction:column;gap:10px;}
+.g4-action {display:flex;align-items:center;gap:14px;min-height:56px;padding:12px 16px;border-radius:16px;color:var(--foreground);background:var(--neon-card) padding-box,var(--neon-edge) border-box;border:1px solid transparent;box-shadow:var(--inset-light);}
+.g4-action-icon {display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:12px;color:var(--primary);background:color-mix(in oklch,var(--primary) 12%,transparent);}
+.g4-action-text {display:flex;flex-direction:column;flex:1;min-width:0;}
+.g4-action-text strong {font-family:var(--font-display);font-size:15px;font-weight:600;}
+.g4-action-text small {color:var(--muted-foreground);line-height:1.4;}
+.g4-action:focus-visible {outline:2px solid var(--ring);outline-offset:2px;}
+@media(hover:hover){.g4-action:hover{box-shadow:var(--neon-blue-shadow);}}
+.g4-row {display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;}
+.g4-row button,.g4-row a {min-height:44px;border-radius:999px;}
+.g4-note {display:flex;align-items:flex-start;gap:7px;margin-top:14px;font-size:13px;color:var(--muted-foreground);line-height:1.55;}
+.g4-note svg {flex:none;margin-top:3px;color:var(--primary);}
+.g4-note a {color:var(--primary);display:inline-flex;align-items:center;gap:3px;}
+.g4-stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+@media(min-width:640px){.g4-stats{grid-template-columns:repeat(4,minmax(0,1fr));}}
+.g4-stat {display:flex;flex-direction:column;gap:2px;padding:16px;border-radius:16px;background:var(--neon-card) padding-box,var(--neon-edge) border-box;border:1px solid transparent;box-shadow:var(--inset-light);}
+.g4-stat strong {font-family:var(--font-display);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--primary);text-shadow:var(--neon-blue-shadow);}
+.g4-stat span {font-size:13px;font-weight:500;line-height:1.35;}
+.g4-stat small {color:var(--muted-foreground);}
+.g4-chart {display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;align-items:end;height:170px;padding-top:8px;}
+.g4-bar-wrap {display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%;min-width:0;}
+.g4-bar {width:100%;max-width:26px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--primary),var(--violet));box-shadow:0 0 10px color-mix(in oklch,var(--primary) 35%,transparent);}
+.g4-bar-wrap small {font-size:10px;color:var(--muted-foreground);white-space:nowrap;transform:rotate(-38deg);transform-origin:top left;height:22px;}
+.g4-kinds {display:flex;flex-direction:column;gap:12px;}
+.g4-kind {display:grid;grid-template-columns:150px minmax(0,1fr) 48px;align-items:center;gap:12px;font-size:13px;}
+.g4-kind strong {text-align:right;font-variant-numeric:tabular-nums;}
+.g4-kind-track {height:10px;border-radius:999px;background:color-mix(in oklch,var(--secondary) 80%,transparent);overflow:hidden;}
+.g4-kind-fill {height:100%;border-radius:999px;background:linear-gradient(90deg,var(--violet),var(--primary));}
+@media(max-width:480px){.g4-kind{grid-template-columns:110px minmax(0,1fr) 40px;}}
+.g4-list {display:flex;flex-direction:column;}
+.g4-list-row {display:flex;align-items:center;gap:14px;padding:14px 2px;border-bottom:1px solid color-mix(in oklch,var(--border) 60%,transparent);}
+.g4-list-row>span {display:flex;flex-direction:column;flex:1;min-width:0;gap:2px;}
+.g4-list-row strong {font-size:14px;font-weight:550;overflow-wrap:anywhere;}
+.g4-list-row small {color:var(--muted-foreground);}
+.g4-list-row a {display:inline-flex;align-items:center;gap:3px;color:var(--primary);font-size:13px;flex:none;min-height:44px;}
+.g4-list-row>svg {color:var(--muted-foreground);flex:none;}
+.g4-snippet {font-size:13px;color:var(--muted-foreground);line-height:1.55;overflow-wrap:anywhere;}

@@ -11,6 +11,7 @@ import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 import { useGenesis } from './provider';
 import { CloneLearningPanel } from './clone-learning';
+import { takeAssistantDraft } from '@/lib/genesis/assistant-draft';
 import { FoundationPanel } from './foundation';
 import { Shell, PageTitle, Loading } from './shell';
 import { runIntelligence } from '@/lib/genesis/intelligence.functions';
@@ -62,8 +63,9 @@ function SafetyPanel() {
 export function IntelligenceView() {
   const g = useGenesis(); const qc = useQueryClient(); const uid = g.user?.id ?? '';
   const q = useIntel(uid || undefined); const run = useServerFn(runIntelligence);
-  const [tab, setTab] = useState<IntelligenceModule>('mirror');
-  const [sel, setSel] = useState<string[]>([]); const [text, setText] = useState('');
+  const [draft] = useState(() => takeAssistantDraft());
+  const [tab, setTab] = useState<IntelligenceModule>(draft ? 'emotional' : 'mirror');
+  const [sel, setSel] = useState<string[]>([]); const [text, setText] = useState(draft);
   const [cloneId, setCloneId] = useState(''); const [cloneName, setCloneName] = useState(''); const [ack, setAck] = useState(false);
   const [busy, setBusy] = useState(false); const [res, setRes] = useState<IntelligenceResult | null>(null);
   const accepted = Boolean(g.data?.consent?.accepted); const ai = Boolean(g.data?.consent?.ai); const allowed = accepted && ai;

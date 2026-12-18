@@ -15,6 +15,7 @@ import {Shell,PageTitle,Empty,Loading,Logo} from './shell';
 import {InfinityMark} from './infinity-mark';
 import {sections,profileSchema,entrySchema,demoReply} from '@/lib/genesis/domain';
 import {ManualImport} from './manual-import';
+import {takeAssistantDraft} from '@/lib/genesis/assistant-draft';
 import {FoundationPanel} from './foundation';
 import {updateOwnConsent} from '@/lib/genesis/consent-update';
 import {runIntelligence} from '@/lib/genesis/intelligence.functions';
@@ -45,7 +46,7 @@ export function CheckinView(){const g=useGenesis();const [mood,setMood]=useState
 export function ChatView(){
  const g=useGenesis(); const run=useServerFn(runIntelligence);
  const [mode,setMode]=useState<'clone'|'shared'>('clone');
- const [text,setText]=useState(''); const [busy,setBusy]=useState(false);
+ const [text,setText]=useState(()=>takeAssistantDraft()); const [busy,setBusy]=useState(false);
  const [cloneId,setCloneId]=useState(''); const [clones,setClones]=useState<{id:string;label:string;enabled:boolean}[]>([]);
  const [threadId,setThreadId]=useState(''); const [cloneError,setCloneError]=useState('');
  useEffect(()=>{let live=true; if(!g.user)return; void supabase.from('ai_clones').select('id,label,enabled').eq('owner_id',g.user.id).order('created_at').then(({data,error})=>{if(!live)return;if(error)setCloneError('Klony se nepodařilo načíst.');else{const list=data??[];setClones(list);setCloneId(current=>current&&list.some(x=>x.id===current&&x.enabled)?current:(list.find(x=>x.enabled)?.id??''));}});return()=>{live=false;};},[g.user?.id]);
