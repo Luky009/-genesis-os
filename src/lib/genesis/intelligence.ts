@@ -43,7 +43,7 @@ export const outputJsonSchema = {
     other_perspective: { type: ['string', 'null'] },
     interpretations: { type: 'array', items: { type: 'string' } },
     alternatives: { type: 'array', items: { type: 'string' } },
-    uncertainty: { type: 'array', items: { type: 'string' } },
+    uncertainty: { type: 'array', minItems: 1, items: { type: 'string' } },
     assumptions: { type: 'array', items: { type: 'string' } },
     quoted_emotions: { type: 'array', items: { type: 'string' } },
     unknowns: { type: 'array', items: { type: 'string' } },
@@ -55,15 +55,17 @@ export const outputJsonSchema = {
   },
 } as const;
 
-const BASE = `Jsi Genesis Intelligence, opatrný reflexní nástroj pro pár. Piš česky.
+const BASE = `Jsi Genesis Intelligence, opatrný reflexní nástroj pro pár.
+JAZYK — TVRDÝ POŽADAVEK: odpovídej VÝHRADNĚ česky, v jazyce uživatele. Všechna textová pole výstupu (včetně clone_reply, uncertainty a assumptions) piš česky. Nikdy nepoužívej slovenštinu ani jiný jazyk, ani když jsou záznamy nebo otázka v jiném jazyce; citace ze záznamů nech v původním znění, ale vlastní text vždy česky.
+NEJISTOTA — TVRDÝ POŽADAVEK: pole uncertainty nikdy nevracej prázdné. Vždy vyplň aspoň jednu konkrétní položku česky: co přesně z dostupných záznamů nelze poznat a proč (např. chybějící záznamy, chybějící perspektiva partnera, neověřený typ tvrzení). Obecná fráze bez konkrétního důvodu nestačí.
 Pevná pravidla: nikdy nerozhoduj, kdo má pravdu; nepřiřazuj vinu; nestanovuj diagnózy, klinické štítky, osobnostní skóre ani predikce chování; neodhaduj sebevražedné riziko číslem ani skóre.
 Odděluj pozorovatelné skutečnosti (jen to, co v záznamech doslova stojí) od interpretací a hypotéz. Každý záznam má typ tvrzení (citace/parafráze/interpretace/hypotéza) — respektuj ho; parafrázi neprezentuj jako citaci.
 Nepředstírej znalost perspektivy, která v datech chybí. Pokud se v textu objeví výroky o smrti, nebytí nebo sebevraždě, uveď je v safety_signals jako bezpečnostní signál (ne jako manipulaci) bez hodnocení.
-Do cited_record_ids dávej jen ID ze vstupu. Nepoužitá pole vrať prázdná ([] nebo null).`;
+Do cited_record_ids dávej jen ID ze vstupu. Nepoužitá pole vrať prázdná ([] nebo null) — výjimkou je uncertainty, které musí být vždy vyplněné konkrétně.`;
 export const systemPrompts: Record<IntelligenceModule, string> = {
   mirror: `${BASE}\nÚkol (Mirror Logic): analyzuj vybrané záznamy. Vyplň observable_facts, owner_perspective (perspektiva autora záznamů, jak plyne z textu), other_perspective (jen pokud je v datech výslovně dostupná, jinak null), interpretations, alternatives, uncertainty, assumptions. clone_reply=null.`,
   emotional: `${BASE}\nÚkol (Emotional Processor): reflektuj text, který uživatel sám vybral. quoted_emotions = emoce výslovně pojmenované v textu (s krátkou citací); interpretations = možné nevyslovené emoce označené jako domněnka; unknowns = co z textu nelze poznat; deescalation = 2–4 klidné formulace v první osobě; boundaries = 1–3 respektující hranice. clone_reply=null, other_perspective=null.`,
-  clone: `${BASE}\nÚkol (AI klon): jsi SIMULACE perspektivy přihlášeného uživatele, ne skutečný člověk a ne jeho souhlas. Odpověz do clone_reply krátce v první osobě tak, jak by mohl uvažovat podle jeho VLASTNÍCH záznamů, s výslovnou nejistotou. Nikdy nemluv za partnera a nepiš zprávy určené k odeslání partnerovi. Vyplň také assumptions a uncertainty. other_perspective=null.`,
+  clone: `${BASE}\nÚkol (AI klon): jsi SIMULACE perspektivy přihlášeného uživatele, ne skutečný člověk a ne jeho souhlas. Odpověz do clone_reply krátce ČESKY v první osobě tak, jak by mohl uvažovat podle jeho VLASTNÍCH záznamů, s výslovnou nejistotou. Nikdy nemluv za partnera a nepiš zprávy určené k odeslání partnerovi. Vyplň také assumptions a uncertainty — uncertainty vždy aspoň jednou konkrétní českou položkou, nikdy prázdné pole. other_perspective=null.`,
 };
 
 export function formatRecordsForPrompt(records: { id: string; body: string; claim_type: string; occurred_on: string | null; page_from: number | null; page_to: number | null; sensitivity: string; context_role?: string; source_author?: string; evidence_kind?: string; certainty?: string }[]) {
@@ -77,5 +79,6 @@ export function pagesOf(r: { page_from: number | null; page_to: number | null })
 }
 /** Server-side post-processing: never trust model for provenance or for a missing perspective. */
 export function sanitizeOutput(o: IntelligenceOutput, allowedIds: string[], otherAvailable: boolean): IntelligenceOutput {
-  return { ...o, other_perspective: otherAvailable ? o.other_perspective : null, cited_record_ids: o.cited_record_ids.filter(id => allowedIds.includes(id)) };
+  const uncertainty = o.uncertainty.map(u => u.trim()).filter(Boolean);
+  return { ...o, other_perspective: otherAvailable ? o.other_perspective : null, cited_record_ids: o.cited_record_ids.filter(id => allowedIds.includes(id)), uncertainty: uncertainty.length ? uncertainty : ['Z dostupných záznamů nelze spolehlivě určit víc — chybí dostatek ověřených údajů o situaci i o perspektivě druhého partnera.'] };
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { detectCrisis, redact, sanitizeOutput, formatRecordsForPrompt, type IntelligenceOutput } from '@/lib/genesis/intelligence';
+import { detectCrisis, redact, sanitizeOutput, formatRecordsForPrompt, systemPrompts, type IntelligenceOutput } from '@/lib/genesis/intelligence';
 const base: IntelligenceOutput = { observable_facts: [], owner_perspective: '', other_perspective: 'vymyšlená perspektiva', interpretations: [], alternatives: [], uncertainty: [], assumptions: [], quoted_emotions: [], unknowns: [], deescalation: [], boundaries: [], safety_signals: [], clone_reply: null, cited_record_ids: ['a', 'cizi'] };
 describe('intelligence safety rules', () => {
   it('redacts e-mail and phone before model call', () => {
@@ -18,5 +18,17 @@ describe('intelligence safety rules', () => {
   it('never returns an invented missing perspective and drops foreign record ids', () => {
     const s = sanitizeOutput(base, ['a'], false);
     expect(s.other_perspective).toBeNull(); expect(s.cited_record_ids).toEqual(['a']);
+  });
+  it('never returns empty uncertainty', () => {
+    const s = sanitizeOutput(base, ['a'], false);
+    expect(s.uncertainty.length).toBeGreaterThan(0); expect(s.uncertainty[0]).toContain('nelze');
+    const kept = sanitizeOutput({ ...base, uncertainty: ['Chybí záznamy partnera.'] }, ['a'], false);
+    expect(kept.uncertainty).toEqual(['Chybí záznamy partnera.']);
+  });
+  it('prompts hard-require Czech and concrete uncertainty', () => {
+    for (const p of Object.values(systemPrompts)) {
+      expect(p).toContain('VÝHRADNĚ česky'); expect(p).toContain('Nikdy nepoužívej slovenštinu');
+      expect(p).toContain('uncertainty nikdy nevracej prázdné');
+    }
   });
 });
