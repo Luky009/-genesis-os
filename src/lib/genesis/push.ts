@@ -1,5 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
-import { getVapidPublicKey } from './push.functions';
+import { getVapidPublicKey, savePushSubscription } from './push.functions';
 
 export type PushState =
   | 'unsupported'
@@ -54,24 +54,38 @@ export async function enablePush(userId: string): Promise<void> {
   const reg = await registration();
   await navigator.serviceWorker.ready;
   const { publicKey } = await getVapidPublicKey();
-  const sub =
-    (await reg.pushManager.getSubscription()) ??
-    (await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(publicKey) as BufferSource,
-    }));
-  const { error } = await supabase.from('push_subscriptions').upsert(
-    {
-      user_id: userId,
+  const serverKey = urlBase64ToUint8Array(publicKey);
+  let sub = await reg.pushManager.getSubscription();
+  if (sub) {
+    // A subscription created under a different VAPID key can never receive
+    // our pushes (push service rejects them); replace it instead of reusing.
+    const existingKey = sub.options.applicationServerKey
+      ? new Uint8Array(sub.options.applicationServerKey)
+      : null;
+    const matches =
+      existingKey !== null &&
+      existingKey.length === serverKey.length &&
+      existingKey.every((byte, i) => byte === serverKey[i]);
+    if (!matches) {
+      await sub.unsubscribe();
+      sub = null;
+    }
+  }
+  sub ??= await reg.pushManager.subscribe({
+    userVisibleOnly: true,
+    applicationServerKey: serverKey as BufferSource,
+  });
+  // Always (re)store server-side: browser subscription alone is not enough,
+  // the server needs the row to deliver partner notifications.
+  await savePushSubscription({
+    data: {
       endpoint: sub.endpoint,
       p256dh: keyToBase64Url(sub.getKey('p256dh')),
       auth: keyToBase64Url(sub.getKey('auth')),
-      user_agent: navigator.userAgent.slice(0, 300),
-      updated_at: new Date().toISOString(),
+      userAgent: navigator.userAgent.slice(0, 300),
     },
-    { onConflict: 'endpoint' },
-  );
-  if (error) throw new Error('Odběr se nepodařilo uložit. Zkuste to prosím znovu.');
+  });
+  void userId;
 }
 
 /** Unsubscribe this device and remove its stored subscription. */

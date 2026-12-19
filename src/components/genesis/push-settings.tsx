@@ -47,9 +47,11 @@ export function PushSettings() {
   async function sendTest() {
     setBusy(true);
     try {
-      const { sent } = await test();
+      const { sent, total } = await test();
       if (sent > 0) toast.success('Zkušební oznámení odesláno.');
-      else toast.error('Zkušební oznámení se nepodařilo odeslat.');
+      else if (total === 0)
+        toast.error('Server nemá uložený odběr tohoto zařízení. Vypněte a znovu zapněte oznámení.');
+      else toast.error('Push služba oznámení odmítla. Vypněte a znovu zapněte oznámení.');
     } catch {
       toast.error('Zkušební oznámení se nepodařilo odeslat.');
     } finally {

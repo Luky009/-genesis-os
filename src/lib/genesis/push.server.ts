@@ -21,10 +21,16 @@ export type PushPayload = { title: string; body: string; url: string };
 const b64url = (buf: Buffer) => buf.toString('base64url');
 const fromB64url = (s: string) => Buffer.from(s, 'base64url');
 
+export function padPrivateKey(key: Buffer): Buffer {
+  // ECDH may return fewer than 32 bytes when the scalar has leading zeros;
+  // JWK 'd' and VAPID signing require the full 32-byte value.
+  return key.length >= 32 ? key.subarray(key.length - 32) : Buffer.concat([Buffer.alloc(32 - key.length), key]);
+}
+
 export function generateVapidKeys(): { publicKey: string; privateKey: string } {
   const ecdh = createECDH('prime256v1');
   ecdh.generateKeys();
-  return { publicKey: b64url(ecdh.getPublicKey()), privateKey: b64url(ecdh.getPrivateKey()) };
+  return { publicKey: b64url(ecdh.getPublicKey()), privateKey: b64url(padPrivateKey(ecdh.getPrivateKey())) };
 }
 
 function vapidJwt(endpoint: string, subject: string, publicKey: string, privateKey: string): string {
@@ -41,7 +47,7 @@ function vapidJwt(endpoint: string, subject: string, publicKey: string, privateK
     crv: 'P-256',
     x: b64url(pub.subarray(1, 33)),
     y: b64url(pub.subarray(33, 65)),
-    d: privateKey,
+    d: b64url(padPrivateKey(fromB64url(privateKey))),
   };
   const signature = createSign('SHA256')
     .update(signingInput)

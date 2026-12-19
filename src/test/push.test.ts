@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createDecipheriv, createECDH, hkdfSync, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { encryptPayload, generateVapidKeys } from '@/lib/genesis/push.server';
+import { encryptPayload, generateVapidKeys, padPrivateKey } from '@/lib/genesis/push.server';
 
 /** Receiver-side RFC 8291 decryption, mirroring what the browser does. */
 function decrypt(body: Buffer, uaPrivate: Buffer, uaPublic: Buffer, auth: Buffer): Buffer {
@@ -31,6 +31,14 @@ describe('web push crypto', () => {
     const keys = generateVapidKeys();
     expect(Buffer.from(keys.publicKey, 'base64url')).toHaveLength(65);
     expect(Buffer.from(keys.privateKey, 'base64url')).toHaveLength(32);
+  });
+
+  it('pads short ECDH private keys to 32 bytes for VAPID JWK signing', () => {
+    expect(padPrivateKey(Buffer.from([1, 2, 3]))).toHaveLength(32);
+    expect(padPrivateKey(Buffer.from([1, 2, 3]))[31]).toBe(3);
+    for (let i = 0; i < 50; i++) {
+      expect(Buffer.from(generateVapidKeys().privateKey, 'base64url')).toHaveLength(32);
+    }
   });
 
   it('encrypts payload decryptable by the subscription keys (RFC 8291)', () => {
